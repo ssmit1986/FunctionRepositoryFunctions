@@ -14,6 +14,7 @@ KullbackLeiblerDivergence::method =  "Method `1` is not Expectation or NExpectat
 KullbackLeiblerDivergence::randomSample = "Unable to sample from `1` and `2`. Cannot use Method NExpectation.";
 KullbackLeiblerDivergence::supportPQ =  "The support of `1` is not a subset of the support of `2`.";
 KullbackLeiblerDivergence::supportValidationFail  = "Failed to verify that the support of `1` is a subset of the support of `2`. Calculation will still be attempted.";
+KullbackLeiblerDivergence::domain = "The domain of distribution `1` cannot be inferred automatically. Calculation will still be attempted.";
 
 (* The divergence from a distribution to itself is 0 *)
 KullbackLeiblerDivergence[p_, p_, OptionsPattern[]] := 0;
@@ -50,8 +51,8 @@ KullbackLeiblerDivergence[p_?DistributionParameterQ, q_?DistributionParameterQ, 
 				],
 			_,  (Message[KullbackLeiblerDivergence::method, method]; Return[$Failed, Module])
 		];
-		domainp = DistributionDomain[p];
-		domainq = DistributionDomain[q];
+		domainp = distDomain[p];
+		domainq = distDomain[q];
 		assumptions = And @@ Map[DistributionParameterAssumptions, {p, q}];
 		Switch[(* Test supports of p and q *)
 			Assuming[assumptions, Simplify @ supportSubSetQ[domainp, domainq]],
@@ -73,7 +74,10 @@ KullbackLeiblerDivergence[p_?DistributionParameterQ, q_?DistributionParameterQ, 
 			assumptions,
 			Block[{Statistics`Library`RealIntegerQ = Element[# ,Integers]&},
 				If[ ListQ[rv],
-					And @@ MapThread[Statistics`DistributionsCommonDump`DomainMemberQ, {domainp, rv}],
+					And @@ MapThread[
+						Statistics`DistributionsCommonDump`DomainMemberQ,
+						{domainp, rv}
+					],
 					Statistics`DistributionsCommonDump`DomainMemberQ[domainp, rv]
 				]
 			]
@@ -90,6 +94,14 @@ KullbackLeiblerDivergence[p_?DistributionParameterQ, q_?DistributionParameterQ, 
 		]
 	]
 ];
+
+distDomain[dist_] := Replace[
+	DistributionDomain[dist],
+	_DistributionDomain :> (
+		Message[KullbackLeiblerDivergence::domain, dist];
+		Interval[{-Infinity, Infinity}]
+	)
+]
 
 empiricalDistDomainPattern = {Except[_Span | _Interval | _List] ..};
 domainPattern = Alternatives[
