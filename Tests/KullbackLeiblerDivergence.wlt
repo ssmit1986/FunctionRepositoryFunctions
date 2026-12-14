@@ -526,10 +526,7 @@ TestCreate[
 	TestID -> "KullbackLeiblerDivergence-DiscreteToContinuous-Undefined"
 ]
 
-(*
-	Same as above, but the Poisson domain is a Span, and supportSubSetQ treats Span | Interval as comparable ranges.
-	The support check passes, and the evaluation then runs into Simplify::gtime.
-*)
+(* Same as above, but the Poisson domain is an infinite Span instead of a list *)
 TestCreate[
 	KullbackLeiblerDivergence[PoissonDistribution[1], NormalDistribution[]]
 	,
@@ -538,7 +535,17 @@ TestCreate[
 	{KullbackLeiblerDivergence::supportPQ}
 	,
 	TestID -> "KullbackLeiblerDivergence-InfiniteDiscreteToContinuous-Undefined"
-] // TagTest["KnownIssue"]
+]
+
+TestCreate[
+	KullbackLeiblerDivergence[NormalDistribution[], PoissonDistribution[1]]
+	,
+	Undefined
+	,
+	{KullbackLeiblerDivergence::supportPQ}
+	,
+	TestID -> "KullbackLeiblerDivergence-ContinuousToInfiniteDiscrete-Undefined"
+]
 
 EndTestSection[]
 

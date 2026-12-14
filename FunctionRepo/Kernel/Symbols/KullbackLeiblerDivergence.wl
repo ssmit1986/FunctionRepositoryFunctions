@@ -128,10 +128,12 @@ supportSubSetQ[p : Span[_, __], q_?( VectorQ[#, IntegerQ] &)] := With[{minmaxq =
 	minmaxq[[1]] <= p[[1]] && p[[2]] <= minmaxq[[2]]
 ];
 
-supportSubSetQ[
-	Span[pmin_, pmax_] | Interval[{pmin_, pmax_}],
-	Span[qmin_, qmax_] | Interval[{qmin_, qmax_}]
-] := qmin <= pmin && pmax <= qmax;
+(*
+	Only compare ranges of the same kind: a Span (discrete) and an Interval (continuous) are never
+	absolutely continuous with respect to each other, so mixed pairs fall through to the Head check below.
+*)
+supportSubSetQ[Span[pmin_, pmax_], Span[qmin_, qmax_]] := qmin <= pmin && pmax <= qmax;
+supportSubSetQ[Interval[{pmin_, pmax_}], Interval[{qmin_, qmax_}]] := qmin <= pmin && pmax <= qmax;
 
 
 supportSubSetQ[p_Interval, q_Interval] := With[{int = IntervalIntersection[p, q]},
