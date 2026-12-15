@@ -36,6 +36,7 @@ matching column or row). rows$ or cols$ can also be None or 'Floating' as a whol
 	* 'Distributions': the posterior distribution of each element
 	* 'Quantiles' -> q$: the posterior quantiles; a list of quantiles adds a last dimension
 	* 'ConstraintArrays': the constraints {a$, b$}, with a$ of dimensions {k$, d$$}, without solving anything
+	* 'PriorStandardDeviationArray': the prior standard deviations, as set by the option 'StandardDeviation', without solving anything
 	* 'Properties': the list of properties
 * A list of properties gives an association of their values.
 * The options are:
@@ -93,11 +94,12 @@ LinearlyConstrainedReconciliation::noconv = "The iteration did not converge afte
 constraint residual is `2`.";
 
 $properties = {
-	"Values", "Mean", "StandardDeviation", "Around", "Distributions", "Quantiles", "ConstraintArrays", "Properties"
+	"Values", "Mean", "StandardDeviation", "Around", "Distributions", "Quantiles", "ConstraintArrays",
+	"PriorStandardDeviationArray", "Properties"
 };
 
 (* The properties that need no solution *)
-$structuralProperties = {"ConstraintArrays", "Properties"};
+$structuralProperties = {"ConstraintArrays", "PriorStandardDeviationArray", "Properties"};
 
 (* Residual of the scaled constraints at which the Newton iteration stops *)
 $tolerance = 10^-10;
@@ -164,7 +166,7 @@ reconcile[x_, spec_, prop_, opts_List] := Module[{
 		Confirm @ checkProperty[property];
 		constraints = totalConstraint[Confirm @ constraintSystem[dims, constraintSpec], options["Total"], x0];
 		If[ SubsetQ[$structuralProperties, Flatten[{property}]],
-			problem = <|"Constraints" -> constraints, "Dimensions" -> dims|>;
+			problem = Confirm @ structuralProblem[x0, dims, constraints, options];
 			solution = None
 			,
 			problem = Confirm @ reconciliationProblem[x0, dims, constraints, options];
@@ -389,6 +391,7 @@ reconciliationProblem[x_, dims_, constraints_, options_] := Module[{
 			"Initial"     -> x0,
 			"Free"        -> free,
 			"Constraints" -> constraints,
+			"Deviations"  -> deviations,
 			"Mean"        -> mean,
 			"Deviation"   -> deviation,
 			"Groups"      -> groups,
@@ -403,6 +406,20 @@ reconciliationProblem[x_, dims_, constraints_, options_] := Module[{
 ];
 
 (* The flat vector of prior standard deviations, sparse when the array is *)
+(* The parts of the problem that the structural properties need, without the checks of the priors *)
+structuralProblem[x_, dims_, constraints_, options_] := Module[{
+	x0 = Flatten[N[x]]
+},
+	unwrapFailure @ Enclose[
+		<|
+			"Dimensions"  -> dims,
+			"Initial"     -> x0,
+			"Constraints" -> constraints,
+			"Deviations"  -> Confirm @ resolveDeviations[options["StandardDeviation"], x0, dims]
+		|>
+	]
+];
+
 resolveDeviations[spec_, x0_, dims_] := Module[{
 	deviations = Quiet @ deviationArray[spec, x0, dims]
 },
@@ -724,6 +741,13 @@ propertyValue[problem_, _, "ConstraintArrays"] := With[{
 		If[matrix === {}, {}, ArrayReshape[matrix, Join[{Length[matrix]}, problem["Dimensions"]]]],
 		problem["Constraints", "Targets"]
 	}
+];
+
+(* The prior standard deviations, as resolved from the option "StandardDeviation" *)
+propertyValue[problem_, _, "PriorStandardDeviationArray"] := With[{
+	deviations = ArrayReshape[problem["Deviations"], problem["Dimensions"]]
+},
+	If[SparseArray`SparseArrayQ[problem["Initial"]], SparseArray[deviations], deviations]
 ];
 
 propertyValue[problem_, solution_, "Values" | "Mean"] := assemble[problem, Identity, solution["Values"]];

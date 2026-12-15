@@ -475,7 +475,10 @@ BeginTestSection["LinearlyConstrainedReconciliation-Properties"]
 TestCreate[
 	LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns}, "Properties"]
 	,
-	{"Values", "Mean", "StandardDeviation", "Around", "Distributions", "Quantiles", "ConstraintArrays", "Properties"}
+	{
+		"Values", "Mean", "StandardDeviation", "Around", "Distributions", "Quantiles", "ConstraintArrays",
+		"StandardDeviationArray", "Properties"
+	}
 	,
 	TestID -> "LinearlyConstrainedReconciliation-Properties-List"
 ]
@@ -494,6 +497,47 @@ TestCreate[
 	LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns}]
 	,
 	TestID -> "LinearlyConstrainedReconciliation-Mean-SameAsValues"
+]
+
+(* Scaled deviations resolve per element, and an array mixes absolute and scaled values *)
+TestCreate[
+	{
+		LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns}, "StandardDeviationArray"],
+		LinearlyConstrainedReconciliation[{1, -4}, {{}, {}}, "StandardDeviationArray", "StandardDeviation" -> {2, Scaled[0.5]}]
+	}
+	,
+	{N @ Abs[paperMatrix], {2., 2.}}
+	,
+	TestID -> "LinearlyConstrainedReconciliation-StandardDeviationArray-Resolved"
+]
+
+(* Structural properties need no solution, so inconsistent constraints do not fail *)
+TestCreate[
+	LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns + 1}, "StandardDeviationArray", "StandardDeviation" -> 3]
+	,
+	ConstantArray[3., {3, 4}]
+	,
+	TestID -> "LinearlyConstrainedReconciliation-StandardDeviationArray-NoSolve"
+]
+
+TestCreate[
+	LinearlyConstrainedReconciliation[SparseArray[paperMatrix], {paperRows, paperColumns}, "StandardDeviationArray"]
+	,
+	_SparseArray?(Normal[#] == N @ Abs[paperMatrix]&)
+	,
+	SameTest -> MatchQ,
+	TestID -> "LinearlyConstrainedReconciliation-StandardDeviationArraySparse-Sparse"
+]
+
+TestCreate[
+	LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns}, "StandardDeviationArray", "StandardDeviation" -> -1]
+	,
+	Failure["sd", _]
+	,
+	{LinearlyConstrainedReconciliation::sd}
+	,
+	SameTest -> MatchQ,
+	TestID -> "LinearlyConstrainedReconciliation-StandardDeviationArrayInvalid-Failure"
 ]
 
 (* Fixed elements are point masses, and Around of a fixed element is its value *)
