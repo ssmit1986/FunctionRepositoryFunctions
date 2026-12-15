@@ -69,6 +69,8 @@ LinearlyConstrainedReconciliation::sums = "The `1` sums `2` must be None, \"Floa
 are each a real number, None or \"Floating\".";
 LinearlyConstrainedReconciliation::floating = "The \"Floating\" sums of the rows `1` and the columns `2` have no \
 matching column or row sum: it either does not exist or is None.";
+LinearlyConstrainedReconciliation::balanced = "\"BalancedAccounts\" requires a square matrix, but got a matrix of \
+dimensions `1`.";
 LinearlyConstrainedReconciliation::sd = "The option \"StandardDeviation\" must be a non-negative real, Scaled[r] with \
 a non-negative real r, or an array of these with the dimensions `1`, but got `2`.";
 LinearlyConstrainedReconciliation::keepsign = "The option \"KeepSign\" must be True, False or an array of these with \
@@ -212,7 +214,8 @@ probabilitiesQ[_] := False;
 (* ================ Constraints ================ *)
 
 (* An association with the flat constraint matrix, k by n and sparse, and the vector of its k values *)
-constraintSystem[dims_, "BalancedAccounts"] := constraintSystem[dims, {"Floating", "Floating"}];
+constraintSystem[dims : {n_, n_}, "BalancedAccounts"] := constraintSystem[dims, {"Floating", "Floating"}];
+constraintSystem[dims : {_, _}, "BalancedAccounts"] := failure["balanced", {dims}];
 
 (* Row sums are a vector or a scalar, while a constraint matrix has at least two dimensions *)
 constraintSystem[dims : {_, _}, {rows : $sumsPattern, columns_}] := sumConstraints[dims, rows, columns];

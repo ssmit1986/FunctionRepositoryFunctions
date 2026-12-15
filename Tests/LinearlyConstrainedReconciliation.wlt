@@ -584,12 +584,34 @@ TestCreate[
 TestCreate[
 	LinearlyConstrainedReconciliation[{{1, 2, 3}, {4, 5, 6}}, "BalancedAccounts"]
 	,
+	Failure["balanced", KeyValuePattern["MessageParameters" -> {{2, 3}}]]
+	,
+	{LinearlyConstrainedReconciliation::balanced}
+	,
+	SameTest -> MatchQ,
+	TestID -> "LinearlyConstrainedReconciliation-BalancedAccountsRectangular-Failure"
+]
+
+TestCreate[
+	LinearlyConstrainedReconciliation[{{1, 2, 3}, {4, 5, 6}}, {"Floating", "Floating"}]
+	,
 	Failure["floating", KeyValuePattern["MessageParameters" -> {{}, {3}}]]
 	,
 	{LinearlyConstrainedReconciliation::floating}
 	,
 	SameTest -> MatchQ,
 	TestID -> "LinearlyConstrainedReconciliation-FloatingRectangular-Failure"
+]
+
+TestCreate[
+	LinearlyConstrainedReconciliation[{1, 2, 3}, "BalancedAccounts"]
+	,
+	Failure["constraints", _]
+	,
+	{LinearlyConstrainedReconciliation::constraints}
+	,
+	SameTest -> MatchQ,
+	TestID -> "LinearlyConstrainedReconciliation-BalancedAccountsVector-Failure"
 ]
 
 TestCreate[
