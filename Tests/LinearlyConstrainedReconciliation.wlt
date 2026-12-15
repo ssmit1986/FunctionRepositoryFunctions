@@ -657,6 +657,18 @@ TestCreate[
 	TestID -> "LinearlyConstrainedReconciliation-InconsistentSums-Failure"
 ]
 
+(* Without the checks, the least-squares compromise is returned with a warning *)
+TestCreate[
+	LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns + {1, 0, 0, 0}}, "FeasibilityChecks" -> False]
+	,
+	_?(MatrixQ[#, Internal`RealValuedNumericQ]&)
+	,
+	{LinearlyConstrainedReconciliation::residual}
+	,
+	SameTest -> MatchQ,
+	TestID -> "LinearlyConstrainedReconciliation-InconsistentNoChecks-ResidualWarning"
+]
+
 (* Fixing an element can make constraints inconsistent *)
 TestCreate[
 	LinearlyConstrainedReconciliation[{1, 2}, {{{1, 0}}, {5}}, "StandardDeviation" -> {0, 1}]

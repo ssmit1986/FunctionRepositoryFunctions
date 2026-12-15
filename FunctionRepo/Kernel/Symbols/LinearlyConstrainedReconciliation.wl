@@ -85,12 +85,14 @@ LinearlyConstrainedReconciliation::maxit = "The option MaxIterations must be a p
 LinearlyConstrainedReconciliation::prop = "`1` is not a known property. The known properties are `2`, and \
 \"Quantiles\" -> q with q a probability or a list of probabilities.";
 LinearlyConstrainedReconciliation::gammazero = "The `1` elements at the positions `2` keep their sign but are zero \
-with a positive standard deviation, so they have no sign to keep. Use a small value with the intended sign, or fix \
-them with a standard deviation of 0.";
+with a positive standard deviation, so they have no sign to keep. Use a small value with the intended sign and a \
+standard deviation that is not much larger than that value, or fix them with a standard deviation of 0.";
 LinearlyConstrainedReconciliation::inconsistent = "The constraints are inconsistent: the constraint matrix of the \
 elements that can change has rank `1`, but with the constraint values added it has rank `2`.";
 LinearlyConstrainedReconciliation::infeasible = "The constraints cannot be satisfied while the elements with \
 \"KeepSign\" keep their signs.";
+LinearlyConstrainedReconciliation::residual = "The result does not satisfy the constraints: the largest constraint \
+residual is `1`. The constraints may be inconsistent; use \"FeasibilityChecks\" -> True to check them.";
 LinearlyConstrainedReconciliation::noconv = "The iteration did not converge after `1` iterations. The largest \
 constraint residual is `2`.";
 
@@ -104,6 +106,12 @@ $structuralProperties = {"ConstraintArrays", "PriorStandardDeviationArray", "Pro
 
 (* Residual of the scaled constraints at which the Newton iteration stops *)
 $tolerance = 10^-10;
+
+(*
+	Residual of the scaled constraints above which a solution gets a warning. A consistent closed-form solution is
+	exact up to rounding, so a larger residual means that inconsistent constraints were not caught by the checks.
+*)
+$residualTolerance = 10^-6;
 
 (* Relative tolerance of the rank test. The ranks are taken from A.Sigma.A^T, which squares the singular values of A *)
 $rankTolerance = 10^-12;
@@ -604,6 +612,9 @@ solveProblem[problem_, maxIterations_, checksQ_] := Module[{
 	|>;
 	Which[
 		solution["Converged"],
+			If[solution["MaxResidual"] > $residualTolerance * problem["Scale"],
+				Message[LinearlyConstrainedReconciliation::residual, solution["MaxResidual"]]
+			];
 			solution
 		,
 		checksQ && signKeepingElements[problem] =!= {} && !signsFeasibleQ[problem],
