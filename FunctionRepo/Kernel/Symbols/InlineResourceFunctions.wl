@@ -2,27 +2,26 @@
 
 BeginPackage["FunctionRepo`InlineResourceFunctions`", {"FunctionRepo`"}]
 
-Needs["GeneralUtilities`" -> "GU`"]
 
 (* Exported symbols added here with SymbolName::usage *)
-GU`SetUsage[InlineResourceFunctions,
+GeneralUtilities`SetUsage[InlineResourceFunctions,
 	"InlineResourceFunctions[expr$] is a macro that replaces ResourceFunction['name$'] with ResourceFunction['name$', \"Function\"]."
 ];
 
 Begin["`Private`"] (* Begin Private Context *)
 
-GU`DefineMacro[
+GeneralUtilities`DefineMacro[
 	InlineResourceFunctions,
 	InlineResourceFunctions[body_] := mInlineResourceFunctions[body]
 ];
 
 SetAttributes[InlineResourceFunctions, HoldAllComplete];
 
-InlineResourceFunctions[body_] := GU`MacroEvaluate[InlineResourceFunctions[body]];
+InlineResourceFunctions[body_] := GeneralUtilities`MacroEvaluate[InlineResourceFunctions[body]];
 
 SetAttributes[mInlineResourceFunctions, HoldAllComplete];
 mInlineResourceFunctions[body_] := Module[{
-	qbody = GU`Quoted[body]
+	qbody = GeneralUtilities`Quoted[body]
 },
 	qbody //= ReplaceAll[{
 		HoldPattern[ResourceFunction[resource_, o : OptionsPattern[]]] :> With[{

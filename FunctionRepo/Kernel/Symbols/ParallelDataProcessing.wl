@@ -3,7 +3,7 @@
 BeginPackage["FunctionRepo`ParallelDataProcessing`", {"FunctionRepo`"}]
 
 (* Exported symbols added here with SymbolName::usage *)
-GU`SetUsage[ParallelDataProcessing,
+GeneralUtilities`SetUsage[ParallelDataProcessing,
 	"ParallelDataProcessing[f$, data$] divides data$ into $ProcessorCount partitions part$i and then evaluates f[part$i] in parallel.
 ParallelDataProcessing[f$, data$, test$] uses test$ to check if the result is valid."
 ];
@@ -14,7 +14,7 @@ Begin["`Private`"] (* Begin Private Context *)
 nep := nep = ResourceFunction["NearEqualPartition", "Function"];
 
 nearEqualPartition[list_List, n_] := nep[list, n];
-nearEqualPartition[assoc_Association, n_] := GU`AssociationTranspose[
+nearEqualPartition[assoc_Association, n_] := GeneralUtilities`AssociationTranspose[
 	nep[#, n]& /@ assoc,
 	{}
 ];

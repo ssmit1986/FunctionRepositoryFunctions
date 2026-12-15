@@ -5,6 +5,8 @@ BeginPackage["FunctionRepo`"]
 
 Begin["`Private`"]
 
+Needs["GeneralUtilities`" -> None]
+
 With[{
 	files = FileNames["*.wl", FileNameJoin[{DirectoryName[$InputFileName], "Symbols"}]]
 },
