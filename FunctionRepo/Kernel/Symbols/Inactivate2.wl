@@ -7,11 +7,11 @@ FunctionRepo`Inactivate2;
 FunctionRepo`Inactive2;
 
 
-GU`SetUsage[Inactivate2,
+GeneralUtilities`SetUsage[Inactivate2,
 	"Inactivate2[expr$, patt$] is an updated version of Inactivate that respects attributes of the symbols that get inactivated."
 ];
 
-GU`SetUsage[Inactive2,
+GeneralUtilities`SetUsage[Inactive2,
 	"Inactive2[head$] is the inactivation wrapper that goes along with Inactivate2."
 ];
 

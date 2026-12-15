@@ -2,20 +2,20 @@
 
 BeginPackage["FunctionRepo`CumulativeTiming`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
-GU`SetUsage[CumulativeTiming,
+GeneralUtilities`SetUsage[CumulativeTiming,
 	"CumulativeTiming[expr$, tag$] evaluates expr$ and returns the result. It also keeps track of how much time was spent evaluating the \
 expression in $CumulativeTimings[tag$], accumulating the time spent on tag$ expressions. $EvaluationCounts will keep track of how many times the \
 function has been invoked.
 CumulativeTiming[expr$] is effectively equivalent to CumulativeTiming[expr$, HoldForm @ Head[expr$]], but easier to use."
 ];
 
-GU`SetUsage[FunctionRepo`TagForTiming,
+GeneralUtilities`SetUsage[FunctionRepo`TagForTiming,
 	"TagForTiming[expr$, tag$] can be used internally in code to collect timing information for CumulativeTiming. It returns expr$."
 ];
 
 Begin["`Private`"] (* Begin Private Context *)
 
-GU`DefineMacro[MacroCumulativeTiming,
+GeneralUtilities`DefineMacro[MacroCumulativeTiming,
 	MacroCumulativeTiming[body_] := mCumulativeTiming[body]
 ];
 

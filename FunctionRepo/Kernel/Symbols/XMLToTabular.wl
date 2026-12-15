@@ -2,12 +2,10 @@
 
 BeginPackage["FunctionRepo`XMLToTabular`", {"FunctionRepo`"}]
 
-Needs["GeneralUtilities`" -> "GU`"]
-
 FunctionRepo`XMLElementToAssociation;
 
 (* Exported symbols added here with SymbolName::usage *)
-GU`SetUsage[XMLToTabular,
+GeneralUtilities`SetUsage[XMLToTabular,
 	"XMLToTabular[xml$] converts XML data to a Tabular format."
 ];
 
