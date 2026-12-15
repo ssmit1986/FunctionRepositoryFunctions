@@ -42,6 +42,7 @@ matching column or row). rows$ or cols$ can also be None or 'Floating' as a whol
 	* 'StandardDeviation' -> Scaled[1]: the prior standard deviation, as a real, Scaled[r$] (r$ times the absolute value) \
 or an array of these. Elements with standard deviation 0 are fixed.
 	* 'KeepSign' -> False: True or False, or an array of these, to use a gamma prior that keeps the sign of an element
+	* 'Total' -> None: the required sum of all elements, as a real, Automatic (the sum of x$) or None (no constraint)
 	* 'FeasibilityChecks' -> True: whether to check that the constraints are consistent and feasible before solving
 	* MaxIterations -> 100: the maximum number of Newton iterations for gamma priors
 "];
@@ -51,6 +52,7 @@ Begin["`Private`"] (* Begin Private Context *)
 Options[LinearlyConstrainedReconciliation] = {
 	"StandardDeviation" -> Scaled[1],
 	"KeepSign"          -> False,
+	"Total"             -> None,
 	"FeasibilityChecks" -> True,
 	MaxIterations       -> 100
 };
@@ -75,6 +77,7 @@ LinearlyConstrainedReconciliation::sd = "The option \"StandardDeviation\" must b
 a non-negative real r, or an array of these with the dimensions `1`, but got `2`.";
 LinearlyConstrainedReconciliation::keepsign = "The option \"KeepSign\" must be True, False or an array of these with \
 the dimensions `1`, but got `2`.";
+LinearlyConstrainedReconciliation::total = "The option \"Total\" must be None, Automatic or a real number, but got `1`.";
 LinearlyConstrainedReconciliation::checks = "The option \"FeasibilityChecks\" must be True or False, but got `1`.";
 LinearlyConstrainedReconciliation::maxit = "The option MaxIterations must be a positive integer, but got `1`.";
 LinearlyConstrainedReconciliation::prop = "`1` is not a known property. The known properties are `2`, and \
@@ -159,7 +162,7 @@ reconcile[x_, spec_, prop_, opts_List] := Module[{
 		options = Confirm @ checkOptions[opts];
 		dims = Confirm @ checkArray[x0];
 		Confirm @ checkProperty[property];
-		constraints = Confirm @ constraintSystem[dims, constraintSpec];
+		constraints = totalConstraint[Confirm @ constraintSystem[dims, constraintSpec], options["Total"], x0];
 		If[ SubsetQ[$structuralProperties, Flatten[{property}]],
 			problem = <|"Constraints" -> constraints, "Dimensions" -> dims|>;
 			solution = None
@@ -186,6 +189,9 @@ checkOptions[opts_List] := Module[{
 		Keys @ Options[LinearlyConstrainedReconciliation]
 	];
 	Which[
+		!MatchQ[values["Total"], None | Automatic | _?realQ],
+			failure["total", {values["Total"]}]
+		,
 		!BooleanQ[values["FeasibilityChecks"]],
 			failure["checks", {values["FeasibilityChecks"]}]
 		,
@@ -231,7 +237,9 @@ linearConstraints[dims_, a_, b_] := Module[{
 	If[!VectorQ[b, realQ], Return @ failure["targets", {Short[b]}]];
 	targets = Developer`ToPackedArray @ N @ Normal[b];
 	k = Length[targets];
-	matrix = If[k == 0 && MatchQ[a, {}], SparseArray[{}, {0, n}, 0.], Quiet @ SparseArray[a]];
+	(* An empty SparseArray evaluates to {}, which is how the rest of the code represents no constraints *)
+	If[k == 0 && MatchQ[a, {}], Return @ <|"Matrix" -> {}, "Targets" -> targets|>];
+	matrix = Quiet @ SparseArray[a];
 	Which[
 		!MatchQ[matrix, _SparseArray?(ArrayQ[#, _, realQ]&)],
 			failure["matrix", {{k, n}, Join[{k}, dims], Short[a]}]
@@ -245,6 +253,18 @@ linearConstraints[dims_, a_, b_] := Module[{
 		True,
 			failure["matrix", {{k, n}, Join[{k}, dims], Dimensions[matrix]}]
 	]
+];
+
+(* Appends the constraint on the sum of all elements. A total that the other constraints imply is redundant *)
+totalConstraint[constraints_, None, _] := constraints;
+totalConstraint[constraints_, Automatic, x0_] := totalConstraint[constraints, Total[x0, Infinity], x0];
+totalConstraint[constraints_, total_, x0_] := With[{
+	ones = SparseArray[ConstantArray[1., {1, Times @@ Dimensions[x0]}]]
+},
+	<|
+		"Matrix"  -> If[constraints["Matrix"] === {}, ones, Join[constraints["Matrix"], ones]],
+		"Targets" -> Developer`ToPackedArray[Append[constraints["Targets"], N[total]], Real]
+	|>
 ];
 
 (* Row and column sums of a matrix, with "Floating" sums tied to the matching column or row *)

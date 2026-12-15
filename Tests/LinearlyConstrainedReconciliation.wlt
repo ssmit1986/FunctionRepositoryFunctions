@@ -377,6 +377,60 @@ TestCreate[
 	TestID -> "LinearlyConstrainedReconciliation-NoChecksGamma-SameResult"
 ]
 
+(* "BalancedAccounts" alone lets the grand total of 45 move *)
+TestCreate[
+	With[{result = LinearlyConstrainedReconciliation[{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}, "BalancedAccounts", "Total" -> Automatic]},
+		{Total[result, 2], Total[result, {2}] - Total[result]}
+	]
+	,
+	{45., {0., 0., 0.}}
+	,
+	SameTest -> closeQ[10^-10],
+	TestID -> "LinearlyConstrainedReconciliation-TotalAutomatic-KeepsGrandTotal"
+]
+
+TestCreate[
+	Total[
+		LinearlyConstrainedReconciliation[{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}, "BalancedAccounts", "Total" -> 50, "KeepSign" -> True],
+		2
+	]
+	,
+	50.
+	,
+	SameTest -> closeQ[10^-8],
+	TestID -> "LinearlyConstrainedReconciliation-TotalValueGamma-MeetsTotal"
+]
+
+(* With normal priors and sd = |x0|, the adjustments to a total are proportional to x0^2 *)
+TestCreate[
+	LinearlyConstrainedReconciliation[{1, 2, 3}, {{}, {}}, "Total" -> 12]
+	,
+	{1., 2., 3.} + 6. * {1, 4, 9} / 14
+	,
+	SameTest -> closeQ[10^-10],
+	TestID -> "LinearlyConstrainedReconciliation-TotalOnly-WeightedLeastSquares"
+]
+
+TestCreate[
+	With[{arrays = LinearlyConstrainedReconciliation[paperMatrix, {paperRows, None}, "ConstraintArrays", "Total" -> 1]},
+		{Dimensions[arrays[[1]]], Normal @ Last[arrays[[1]]], arrays[[2]]}
+	]
+	,
+	{{4, 3, 4}, ConstantArray[1., {3, 4}], {15., 26., -1., 1.}}
+	,
+	TestID -> "LinearlyConstrainedReconciliation-TotalConstraintArrays-AppendsOnes"
+]
+
+(* The row sums already imply a total of 40, so a total of 40 is redundant *)
+TestCreate[
+	LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns}, "Total" -> 40]
+	,
+	LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns}]
+	,
+	SameTest -> closeQ[10^-9],
+	TestID -> "LinearlyConstrainedReconciliation-RedundantTotal-SameResult"
+]
+
 (*
 	A sparse 600 by 600 matrix has 1200 sum constraints, more than the limit for the dense eigensystem, so the
 	dependency between the row and column sums is found with sparse Arnoldi iteration
@@ -659,6 +713,28 @@ TestCreate[
 	,
 	SameTest -> MatchQ,
 	TestID -> "LinearlyConstrainedReconciliation-InvalidKeepSign-Failure"
+]
+
+TestCreate[
+	LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns}, "Total" -> 41]
+	,
+	Failure["inconsistent", _]
+	,
+	{LinearlyConstrainedReconciliation::inconsistent}
+	,
+	SameTest -> MatchQ,
+	TestID -> "LinearlyConstrainedReconciliation-ConflictingTotal-Failure"
+]
+
+TestCreate[
+	LinearlyConstrainedReconciliation[paperMatrix, "BalancedAccounts", "Total" -> "Original"]
+	,
+	Failure["total", KeyValuePattern["MessageParameters" -> {"Original"}]]
+	,
+	{LinearlyConstrainedReconciliation::total}
+	,
+	SameTest -> MatchQ,
+	TestID -> "LinearlyConstrainedReconciliation-InvalidTotal-Failure"
 ]
 
 TestCreate[
