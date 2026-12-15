@@ -32,7 +32,8 @@ matching column or row). rows$ or cols$ can also be None or 'Floating' as a whol
 * The properties prop$ are:
 	* 'Values' or 'Mean': the reconciled array (the default)
 	* 'StandardDeviation': the posterior standard deviations
-	* 'Around': the posterior means with their standard deviations
+	* 'Around': Around of each posterior distribution: the median with asymmetric errors for gamma priors, the mean \
+with the standard deviation for normal priors
 	* 'Distributions': the posterior distribution of each element
 	* 'Quantiles' -> q$: the posterior quantiles; a list of quantiles adds a last dimension
 	* 'ConstraintArrays': the constraints {a$, b$}, with a$ of dimensions {k$, d$$}, without solving anything
@@ -761,7 +762,7 @@ propertyValue[problem_, solution_, "StandardDeviation"] := assemble[
 propertyValue[problem_, solution_, "Around"] := assemble[
 	problem,
 	Identity,
-	MapThread[Around, {solution["Values"], byFamily[posteriorDeviation, problem, solution]}]
+	byFamily[posteriorAround, problem, solution]
 ];
 
 propertyValue[problem_, solution_, "Distributions"] := assemble[
@@ -818,6 +819,8 @@ fixedDistributions[values_] := With[{
 	* tiltStepLimit: the largest fraction of a tilt step that stays in the domain of K. The default is Infinity.
 	* posteriorDistributions, posteriorDeviation and posteriorQuantile: the posterior from its mean x, in the units of
 	the input.
+	* posteriorAround: the Around of each posterior distribution, which is its median with the distances to the
+	quantiles one standard normal deviation away. The default applies Around to posteriorDistributions.
 	* checkFamilyPriors: Null or a Failure for priors the family cannot have.
 	* closedFormQ: whether K' is linear in t, so that one linear solve gives the solution.
 	* keepsSignQ: whether the family keeps the sign of its elements, which the feasibility check needs.
@@ -833,6 +836,10 @@ tiltStepLimit[_, _, _, _, _] := Infinity;
 checkFamilyPriors[_, _, _, _, _] := Null;
 closedFormQ[_] := False;
 keepsSignQ[_] := False;
+posteriorAround[family_, m_, s_, x_] := Around /@ posteriorDistributions[family, m, s, x];
+
+(* The probabilities that Around of a distribution uses for its lower and upper errors *)
+$aroundProbabilities = N @ CDF[NormalDistribution[], {-1, 1}];
 
 (* ---- Normal: K = m t + v t^2 / 2. The tilted normal has mean m + v t and keeps its variance ---- *)
 
@@ -845,6 +852,7 @@ closedFormQ["Normal"] := True;
 posteriorDistributions["Normal", _, s_, x_] := MapThread[NormalDistribution, {x, s}];
 posteriorDeviation["Normal", _, s_, _] := s;
 posteriorQuantile["Normal", _, s_, x_, q_] := x + s * InverseCDF[NormalDistribution[], q];
+posteriorAround["Normal", _, s_, x_] := MapThread[Around, {x, s}];
 
 (*
 The Gamma, with shape k = m^2 / v and scale m / k (i.e., GammaDistribution[m^2/v, v/m]):
@@ -882,6 +890,13 @@ checkFamilyPriors["Gamma", positions_, m_, _, dims_] := With[{
 
 posteriorDistributions["Gamma", m_, s_, x_] := MapThread[gammaDistribution, {gammaShape[m, s^2], x}];
 posteriorDeviation["Gamma", m_, s_, x_] := Abs[x] / Sqrt[gammaShape[m, s^2]];
+posteriorAround["Gamma", m_, s_, x_] := With[{
+	median = posteriorQuantile["Gamma", m, s, x, 0.5],
+	lower = posteriorQuantile["Gamma", m, s, x, First[$aroundProbabilities]],
+	upper = posteriorQuantile["Gamma", m, s, x, Last[$aroundProbabilities]]
+},
+	MapThread[Around[#1, {#1 - #2, #3 - #1}]&, {median, lower, upper}]
+];
 posteriorQuantile["Gamma", m_, s_, x_, q_] := With[{k = gammaShape[m, s^2]},
 	x / k * InverseGammaRegularized[k, 0, If[# > 0, q, 1 - q]& /@ x]
 ];

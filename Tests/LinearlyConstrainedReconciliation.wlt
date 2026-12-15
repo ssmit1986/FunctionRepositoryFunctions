@@ -477,7 +477,7 @@ TestCreate[
 	,
 	{
 		"Values", "Mean", "StandardDeviation", "Around", "Distributions", "Quantiles", "ConstraintArrays",
-		"StandardDeviationArray", "Properties"
+		"PriorStandardDeviationArray", "Properties"
 	}
 	,
 	TestID -> "LinearlyConstrainedReconciliation-Properties-List"
@@ -502,42 +502,64 @@ TestCreate[
 (* Scaled deviations resolve per element, and an array mixes absolute and scaled values *)
 TestCreate[
 	{
-		LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns}, "StandardDeviationArray"],
-		LinearlyConstrainedReconciliation[{1, -4}, {{}, {}}, "StandardDeviationArray", "StandardDeviation" -> {2, Scaled[0.5]}]
+		LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns}, "PriorStandardDeviationArray"],
+		LinearlyConstrainedReconciliation[{1, -4}, {{}, {}}, "PriorStandardDeviationArray", "StandardDeviation" -> {2, Scaled[0.5]}]
 	}
 	,
 	{N @ Abs[paperMatrix], {2., 2.}}
 	,
-	TestID -> "LinearlyConstrainedReconciliation-StandardDeviationArray-Resolved"
+	TestID -> "LinearlyConstrainedReconciliation-PriorStandardDeviationArray-Resolved"
 ]
 
 (* Structural properties need no solution, so inconsistent constraints do not fail *)
 TestCreate[
-	LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns + 1}, "StandardDeviationArray", "StandardDeviation" -> 3]
+	LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns + 1}, "PriorStandardDeviationArray", "StandardDeviation" -> 3]
 	,
 	ConstantArray[3., {3, 4}]
 	,
-	TestID -> "LinearlyConstrainedReconciliation-StandardDeviationArray-NoSolve"
+	TestID -> "LinearlyConstrainedReconciliation-PriorStandardDeviationArray-NoSolve"
 ]
 
 TestCreate[
-	LinearlyConstrainedReconciliation[SparseArray[paperMatrix], {paperRows, paperColumns}, "StandardDeviationArray"]
+	LinearlyConstrainedReconciliation[SparseArray[paperMatrix], {paperRows, paperColumns}, "PriorStandardDeviationArray"]
 	,
 	_SparseArray?(Normal[#] == N @ Abs[paperMatrix]&)
 	,
 	SameTest -> MatchQ,
-	TestID -> "LinearlyConstrainedReconciliation-StandardDeviationArraySparse-Sparse"
+	TestID -> "LinearlyConstrainedReconciliation-PriorStandardDeviationArraySparse-Sparse"
 ]
 
 TestCreate[
-	LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns}, "StandardDeviationArray", "StandardDeviation" -> -1]
+	LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns}, "PriorStandardDeviationArray", "StandardDeviation" -> -1]
 	,
 	Failure["sd", _]
 	,
 	{LinearlyConstrainedReconciliation::sd}
 	,
 	SameTest -> MatchQ,
-	TestID -> "LinearlyConstrainedReconciliation-StandardDeviationArrayInvalid-Failure"
+	TestID -> "LinearlyConstrainedReconciliation-PriorStandardDeviationArrayInvalid-Failure"
+]
+
+(* Around matches Around of the posterior distributions, so gamma errors are asymmetric and stay on one side of 0 *)
+TestCreate[
+	With[{
+		result = LinearlyConstrainedReconciliation[
+			{{7, -3, 5}, {2, 9, 8}, {1, 4, 6}},
+			{{11, 18, 11}, {10, 10, 20}},
+			{"Distributions", "Around"},
+			"KeepSign" -> True
+		]
+	},
+		Max @ Abs[
+			Map[{#["Value"], #["Uncertainty"]}&, Flatten[result["Around"]]]
+			- Map[{#["Value"], #["Uncertainty"]}&, Around /@ Flatten[result["Distributions"]]]
+		]
+	]
+	,
+	0.
+	,
+	SameTest -> closeQ[10^-10],
+	TestID -> "LinearlyConstrainedReconciliation-AroundGamma-MatchesDistributions"
 ]
 
 (* Fixed elements are point masses, and Around of a fixed element is its value *)
