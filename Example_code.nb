@@ -461,7 +461,7 @@ Cell[BoxData[
 
 Cell[CellGroupData[{
 
-Cell[TextData[StyleBox["checkboxLegended", "Subsection"]], \
+Cell[TextData[StyleBox["CheckboxLegended", "Subsection"]], \
 "Subsection",ExpressionUUID->"491c85ee-eb96-489a-9de7-eeb2de507160"],
 
 Cell[BoxData[
@@ -481,7 +481,7 @@ Cell[BoxData[{
        RowBox[{"10", ",", "1", ",", 
         RowBox[{"-", "1"}]}], "]"}]}]}], "|>"}]}], 
   ";"}], "\[IndentingNewLine]", 
- RowBox[{"checkboxLegended", "[", "\[IndentingNewLine]", 
+ RowBox[{"CheckboxLegended", "[", "\[IndentingNewLine]", 
   RowBox[{"ListPlot", "[", "dataset", "]"}], "\[IndentingNewLine]", 
   "]"}]}], "Input",ExpressionUUID->"68f7efbd-2b69-4440-9bd3-9848271a09cc"]
 }, Closed]],
@@ -962,12 +962,12 @@ Cell[BoxData[
 
 Cell[CellGroupData[{
 
-Cell["conditionedMultinormalDistribution", \
+Cell["ConditionedMultinormalDistribution", \
 "Subsection",ExpressionUUID->"d74078a0-641e-4aa0-a1a8-445f4149fb05"],
 
 Cell[BoxData[
  RowBox[{"?", 
-  "conditionedMultinormalDistribution"}]], \
+  "ConditionedMultinormalDistribution"}]], \
 "Input",ExpressionUUID->"0784d209-d22f-45cd-b95f-ceab89a70fef"],
 
 Cell[BoxData[{
@@ -984,13 +984,13 @@ Cell[BoxData[{
        RowBox[{"{", 
         RowBox[{"\[CapitalSigma]12", ",", "\[CapitalSigma]22"}], "}"}]}], 
       "}"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{"conditionedMultinormalDistribution", "[", 
+ RowBox[{"ConditionedMultinormalDistribution", "[", 
   RowBox[{"dist", ",", 
    RowBox[{"2", "\[Rule]", "x2"}]}], 
   "]"}]}], "Input",ExpressionUUID->"60977677-8764-4ab8-b907-4aa8c97ceadb"],
 
 Cell[BoxData[
- RowBox[{"conditionedMultinormalDistribution", "[", 
+ RowBox[{"ConditionedMultinormalDistribution", "[", 
   RowBox[{"dist", ",", 
    RowBox[{"2", "\[Rule]", "x2"}], ",", "1"}], 
   "]"}]], "Input",ExpressionUUID->"9f2fdb92-19fe-40ec-8bd4-e9ba6c55a6f9"]
@@ -998,12 +998,12 @@ Cell[BoxData[
 
 Cell[CellGroupData[{
 
-Cell["convertDataFormat", \
+Cell["ConvertDataFormat", \
 "Subsection",ExpressionUUID->"dfd7d28f-35f2-42af-a9b6-5ec9a729667f"],
 
 Cell[BoxData[
  RowBox[{"?", 
-  "convertDataFormat"}]], \
+  "ConvertDataFormat"}]], \
 "Input",ExpressionUUID->"33b38c0c-05f4-47b4-b352-aef21b1b7a2b"]
 }, Closed]],
 
@@ -1214,12 +1214,12 @@ Cell[BoxData[{
 
 Cell[CellGroupData[{
 
-Cell["deleteContainedStrings", \
+Cell["DeleteContainedStrings", \
 "Subsection",ExpressionUUID->"da8a948a-8e77-4887-90f5-94bf9f9dd812"],
 
 Cell[BoxData[
  RowBox[{"?", 
-  "deleteContainedStrings"}]], \
+  "DeleteContainedStrings"}]], \
 "Input",ExpressionUUID->"37e1ff57-ee62-4bff-ab0e-875919154b44"]
 }, Closed]],
 
@@ -1918,16 +1918,16 @@ Cell[BoxData[
 
 Cell[CellGroupData[{
 
-Cell["firstMatchingValue", \
+Cell["FirstMatchingValue", \
 "Subsection",ExpressionUUID->"f0081c56-07a8-467c-89b8-c381ea514997"],
 
 Cell[BoxData[
  RowBox[{"?", 
-  "firstMatchingValue"}]], \
+  "FirstMatchingValue"}]], \
 "Input",ExpressionUUID->"583296a0-bd1e-4d8a-ba59-9b25c158a6f4"],
 
 Cell[BoxData[
- RowBox[{"firstMatchingValue", "[", 
+ RowBox[{"FirstMatchingValue", "[", 
   RowBox[{
    RowBox[{"{", 
     RowBox[{
@@ -1940,7 +1940,7 @@ Cell[BoxData[{
   RowBox[{"x", "=", "2"}], ";"}], "\n", 
  RowBox[{"{", 
   RowBox[{"x", ",", "\[IndentingNewLine]", 
-   RowBox[{"firstMatchingValue", "[", 
+   RowBox[{"FirstMatchingValue", "[", 
     RowBox[{
      RowBox[{"{", 
       RowBox[{"a", ",", "2", ",", 
@@ -2258,17 +2258,17 @@ Cell[BoxData[{
 
 Cell[CellGroupData[{
 
-Cell["graphicsToGraph", \
+Cell["GraphicsToGraph", \
 "Subsection",ExpressionUUID->"80b80d67-3ffa-4b82-b1eb-33ba30c118b4"],
 
 Cell[BoxData[
  RowBox[{"?", 
-  "graphicsToGraph"}]], \
+  "GraphicsToGraph"}]], \
 "Input",ExpressionUUID->"16828f0d-5725-4a82-b304-795a9d8a9b85"],
 
 Cell[BoxData[
  RowBox[{"graph", "=", 
-  RowBox[{"graphicsToGraph", "[", "\[IndentingNewLine]", 
+  RowBox[{"GraphicsToGraph", "[", "\[IndentingNewLine]", 
    GraphicsBox[{PointBox[{-0.5030487804878048, 0.3997560975609762}], 
      PointBox[{-0.4217479674796747, -0.4539024390243904}], 
      PointBox[{0.48272357723577275`, 0.4200813008130089}], 
@@ -2665,12 +2665,12 @@ Cell[BoxData[{
 
 Cell[CellGroupData[{
 
-Cell["maximumSpacingEstimation", \
+Cell["MaximumSpacingEstimation", \
 "Subsection",ExpressionUUID->"e7f25d6e-d412-498b-92a0-f28a46aa5a37"],
 
 Cell[BoxData[
  RowBox[{"?", 
-  "maximumSpacingEstimation"}]], \
+  "MaximumSpacingEstimation"}]], \
 "Input",ExpressionUUID->"5dc8f8f8-a1f2-4148-9fe6-38ff79eeffe3"]
 }, Closed]],
 
@@ -3371,7 +3371,7 @@ Cell[BoxData[
 
 Cell[CellGroupData[{
 
-Cell["multiSet", \
+Cell["MultiSet", \
 "Subsection",ExpressionUUID->"9231c90f-9978-4d21-8d57-134232cfc8ba"],
 
 Cell[BoxData[
@@ -3381,17 +3381,17 @@ Cell[BoxData[
 
 Cell[BoxData[
  RowBox[{"?", 
-  "multiSet"}]], \
+  "MultiSet"}]], \
 "Input",ExpressionUUID->"8b2d7699-c36a-4db5-af75-471c049c21d9"],
 
 Cell[BoxData[
  RowBox[{
   RowBox[{"Union", "[", 
    RowBox[{
-    RowBox[{"multiSet", "[", 
+    RowBox[{"MultiSet", "[", 
      RowBox[{"{", 
       RowBox[{"1", ",", "1", ",", "2"}], "}"}], "]"}], ",", 
-    RowBox[{"multiSet", "[", 
+    RowBox[{"MultiSet", "[", 
      RowBox[{"{", 
       RowBox[{"2", ",", "2", ",", "1", ",", "3"}], "}"}], "]"}]}], "]"}], "//",
    "Normal"}]], \
@@ -3400,10 +3400,10 @@ Cell[BoxData[
 Cell[BoxData[
  RowBox[{"Intersection", "[", 
   RowBox[{
-   RowBox[{"multiSet", "[", 
+   RowBox[{"MultiSet", "[", 
     RowBox[{"{", 
      RowBox[{"1", ",", "1", ",", "2", ",", "3", ",", "3"}], "}"}], "]"}], ",", 
-   RowBox[{"multiSet", "[", 
+   RowBox[{"MultiSet", "[", 
     RowBox[{"{", 
      RowBox[{"1", ",", "1", ",", "1", ",", "3"}], "}"}], "]"}]}], 
   "]"}]], "Input",ExpressionUUID->"0bdb69d7-c67e-4331-9214-522c4a4e1f6d"],
@@ -3412,10 +3412,10 @@ Cell[BoxData[
  RowBox[{"Values", "@", 
   RowBox[{"Complement", "[", 
    RowBox[{
-    RowBox[{"multiSet", "[", 
+    RowBox[{"MultiSet", "[", 
      RowBox[{"{", 
       RowBox[{"1", ",", "1", ",", "2"}], "}"}], "]"}], ",", 
-    RowBox[{"multiSet", "[", 
+    RowBox[{"MultiSet", "[", 
      RowBox[{"\[LeftAssociation]", 
       RowBox[{
        RowBox[{"1", "\[Rule]", "n"}], ",", 
@@ -4374,12 +4374,12 @@ Cell[BoxData[
 
 Cell[CellGroupData[{
 
-Cell["tukeyMedianPolish", \
+Cell["TukeyMedianPolish", \
 "Subsection",ExpressionUUID->"e9e75c8c-5552-4968-99ba-f046fd15b3b5"],
 
 Cell[BoxData[
  RowBox[{"?", 
-  "tukeyMedianPolish"}]], \
+  "TukeyMedianPolish"}]], \
 "Input",ExpressionUUID->"5da7d7b8-e171-4eca-a0c1-852ad28cf372"],
 
 Cell[BoxData[{
@@ -4400,7 +4400,7 @@ Cell[BoxData[{
 Cell[BoxData[{
  RowBox[{
   RowBox[{"polish", " ", "=", " ", 
-   RowBox[{"tukeyMedianPolish", "[", "matrix", "]"}]}], 
+   RowBox[{"TukeyMedianPolish", "[", "matrix", "]"}]}], 
   ";"}], "\[IndentingNewLine]", 
  RowBox[{"Grid", "[", 
   RowBox[{"polish", ",", 

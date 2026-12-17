@@ -1,16 +1,16 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`convertDataFormat`", {"FunctionRepo`"}]
+BeginPackage["FunctionRepo`ConvertDataFormat`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
-convertDataFormat::usage = "convertDataFormat[data, type] attempts to convert machine learning data to a different format to make it easier to switch out fitting methods.";
+ConvertDataFormat::usage = "ConvertDataFormat[data, type] attempts to convert machine learning data to a different format to make it easier to switch out fitting methods.";
 
 Begin["`Private`"] (* Begin Private Context *)
 
-convertDataFormat::uneqLen = "Input and output lists are of unequal length";
-convertDataFormat::outDim = "Output data has to be 1D for matrix or vector output";
-convertDataFormat::convertFail = "Failed to convert data from type `1` to `2`";
-convertDataFormat::vectIncompatible = "The provided inputs are incompatible with the Vector output type.\nThe input data should be of the form Range[n] for some value n";
-convertDataFormat::notImplemented = "Output type `1` has not been implemented for this data format";
+ConvertDataFormat::uneqLen = "Input and output lists are of unequal length";
+ConvertDataFormat::outDim = "Output data has to be 1D for matrix or vector output";
+ConvertDataFormat::convertFail = "Failed to convert data from type `1` to `2`";
+ConvertDataFormat::vectIncompatible = "The provided inputs are incompatible with the Vector output type.\nThe input data should be of the form Range[n] for some value n";
+ConvertDataFormat::notImplemented = "Output type `1` has not been implemented for this data format";
 
 $dataTypes = <|
 	"Matrix" -> _?MatrixQ,
@@ -25,13 +25,13 @@ emptyDataQ = MatchQ @ Alternatives[
 	_Association(MatchQ[KeyValuePattern[{"Input" -> {}, "Output" -> {}}]])
 ];
 
-convertDataFormat[type_String][data_] := convertDataFormat[data, type];
+ConvertDataFormat[type_String][data_] := ConvertDataFormat[data, type];
 
-convertDataFormat[_?emptyDataQ, "Matrix" | "Vector" | "ListOfRules"] := {};
-convertDataFormat[_?emptyDataQ, "RuleOfLists"] := {} -> {};
-convertDataFormat[_?emptyDataQ, "Assocation"] := <|"Input" -> {}, "Output" -> {}|>;
+ConvertDataFormat[_?emptyDataQ, "Matrix" | "Vector" | "ListOfRules"] := {};
+ConvertDataFormat[_?emptyDataQ, "RuleOfLists"] := {} -> {};
+ConvertDataFormat[_?emptyDataQ, "Assocation"] := <|"Input" -> {}, "Output" -> {}|>;
 
-convertDataFormat[data_, typeOut_String] /; MemberQ[Keys[$dataTypes], typeOut] := Catch[
+ConvertDataFormat[data_, typeOut_String] /; MemberQ[Keys[$dataTypes], typeOut] := Catch[
 	Module[{
 		typeIn = Catch @ KeyValueMap[
 			Function[
@@ -44,12 +44,12 @@ convertDataFormat[data_, typeOut_String] /; MemberQ[Keys[$dataTypes], typeOut] :
 		dataOut
 	},
 		Condition[
-			If[ typeIn === typeOut, Throw[data, convertDataFormat]];
+			If[ typeIn === typeOut, Throw[data, ConvertDataFormat]];
 			
 			dataOut = Developer`ToPackedArray /@ convertToRuleOfLists[data, typeIn];
 			If[ UnsameQ @@ Map[Length, dataOut],
-				Message[convertDataFormat::uneqLen];
-				Throw[$Failed, convertDataFormat]
+				Message[ConvertDataFormat::uneqLen];
+				Throw[$Failed, ConvertDataFormat]
 			];
 			If[ And[
 					MatchQ[typeOut, "Matrix" | "Vector"],
@@ -57,25 +57,25 @@ convertDataFormat[data_, typeOut_String] /; MemberQ[Keys[$dataTypes], typeOut] :
 					MatchQ[Dimensions[dataOut[[2]]], {_, _?(# > 1&)}]
 				]
 				,
-				Message[convertDataFormat::outDim];
-				Throw[$Failed, convertDataFormat]
+				Message[ConvertDataFormat::outDim];
+				Throw[$Failed, ConvertDataFormat]
 			];
 			dataOut = convertToTargetType[dataOut, typeOut];
 			If[ MatchQ[dataOut, $dataTypes[typeOut]]
 				,
 				dataOut
 				,
-				Message[convertDataFormat::convertFail, typeIn, typeOut];
+				Message[ConvertDataFormat::convertFail, typeIn, typeOut];
 				$Failed
 			]
 			,
 			StringQ[typeIn]
 		]
 	],
-	convertDataFormat
+	ConvertDataFormat
 ];
-convertDataFormat[_, out_] := (
-	Message[convertDataFormat::notImplemented, out];
+ConvertDataFormat[_, out_] := (
+	Message[ConvertDataFormat::notImplemented, out];
 	$Failed
 );
 
@@ -128,7 +128,7 @@ convertToTargetType[in_ -> out_?MatrixQ, "Vector"] /; And[
 	MatchQ[Dimensions[out], {_, 1}],
 	rangeQ[in]
 ] := out[[All, 1]];
-convertToTargetType[_, "Vector"] := (Message[convertDataFormat::vectIncompatible]; $Failed);
+convertToTargetType[_, "Vector"] := (Message[ConvertDataFormat::vectIncompatible]; $Failed);
 convertToTargetType[data_, "ListOfRules"] := Thread[data];
 convertToTargetType[data_, "RuleOfLists"] := data
 convertToTargetType[in_ -> out_, "Association"] := <|

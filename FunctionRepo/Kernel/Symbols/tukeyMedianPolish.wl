@@ -1,13 +1,13 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`tukeyMedianPolish`", {"FunctionRepo`"}]
+BeginPackage["FunctionRepo`TukeyMedianPolish`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
-tukeyMedianPolish::usage = "tukeyMedianPolish[mat] performs the Tukey median polish algorithm to find row and column effects in a data matrix.";
+TukeyMedianPolish::usage = "TukeyMedianPolish[mat] performs the Tukey median polish algorithm to find row and column effects in a data matrix.";
 
 
 Begin["`Private`"] (* Begin Private Context *)
 
-Options[tukeyMedianPolish] = {
+Options[TukeyMedianPolish] = {
 	MaxIterations -> 100,
 	"ConvergenceTest" -> Automatic,
 	Tolerance -> Scaled[1.*^-4],
@@ -15,10 +15,10 @@ Options[tukeyMedianPolish] = {
 	Compiled -> False
 };
 
-tukeyMedianPolish::compileFail = "Failed to create a compiled function with the options given.";
+TukeyMedianPolish::compileFail = "Failed to create a compiled function with the options given.";
 
-tukeyMedianPolish[mat_List, outputType : ("Matrix" | "PropertyAssociation") : "Matrix", opts : OptionsPattern[]] := With[{
-	try = tukeyMedianPolish[opts][mat]
+TukeyMedianPolish[mat_List, outputType : ("Matrix" | "PropertyAssociation") : "Matrix", opts : OptionsPattern[]] := With[{
+	try = TukeyMedianPolish[opts][mat]
 },
 	If[ MatchQ[try, _?validOutputQ],
 		Switch[ outputType,
@@ -30,7 +30,7 @@ tukeyMedianPolish[mat_List, outputType : ("Matrix" | "PropertyAssociation") : "M
 	]
 ];
 
-tukeyMedianPolish[opts : OptionsPattern[]] := Module[{
+TukeyMedianPolish[opts : OptionsPattern[]] := Module[{
 	compilationOpts = Flatten[{OptionValue[Compiled]}],
 	cf
 },
@@ -43,9 +43,9 @@ tukeyMedianPolish[opts : OptionsPattern[]] := Module[{
 				Evaluate[Sequence @@ Cases[compilationOpts, OptionsPattern[]]]
 			];
 			If[ MatrixQ[cf[RandomReal[1, {3, 3}]], NumericQ],
-				tukeyMedianPolish[opts] = cf
+				TukeyMedianPolish[opts] = cf
 				,
-				Message[tukeyMedianPolish::compileFail];
+				Message[TukeyMedianPolish::compileFail];
 				$Failed
 			]
 		],
@@ -53,17 +53,17 @@ tukeyMedianPolish[opts : OptionsPattern[]] := Module[{
 	]
 ];
 
-tukeyMedianPolish[opts : OptionsPattern[]][
+TukeyMedianPolish[opts : OptionsPattern[]][
 	mat_?(MatrixQ[#, NumericQ]&)
 ] /; MatchQ[Dimensions[mat], {_Integer?Positive, _Integer?Positive}] :=
 	itukeyMedianPolish[Sequence @@ FilterRules[{opts}, Options[itukeyMedianPolish]]] @ mat;
 
-tukeyMedianPolish[opts : OptionsPattern[]][{} | _?MatrixQ] := {{}};
+TukeyMedianPolish[opts : OptionsPattern[]][{} | _?MatrixQ] := {{}};
 
-tukeyMedianPolish[opts : OptionsPattern[]][_] := $Failed;
+TukeyMedianPolish[opts : OptionsPattern[]][_] := $Failed;
 
 Options[itukeyMedianPolish] = DeleteCases[
-	Options[tukeyMedianPolish],
+	Options[TukeyMedianPolish],
 	Compiled -> _
 ];
 itukeyMedianPolish[opts : OptionsPattern[]] := With[{

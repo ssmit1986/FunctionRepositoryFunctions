@@ -1,14 +1,14 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`importAGSData`", {"FunctionRepo`"}]
+BeginPackage["FunctionRepo`ImportAGSData`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
-GeneralUtilities`SetUsage[importAGSData, "importAGSData[file$] imports data in AGS format and converts it to a Wolfram Association."];
+GeneralUtilities`SetUsage[ImportAGSData, "ImportAGSData[file$] imports data in AGS format and converts it to a Wolfram Association."];
 
 Begin["`Private`"] (* Begin Private Context *) 
 
-importAGSData[file_?FileExistsQ] /; StringMatchQ[FileExtension[file], "AGS", IgnoreCase -> True] := importAGSData[Import[file, "Text"]]
+ImportAGSData[file_?FileExistsQ] /; StringMatchQ[FileExtension[file], "AGS", IgnoreCase -> True] := ImportAGSData[Import[file, "Text"]]
 
-importAGSData[importString_String] := Module[{
+ImportAGSData[importString_String] := Module[{
 	groupStrings, groupBlockData
 },
 	groupStrings = extractGroupBlocks[importString];
@@ -29,7 +29,7 @@ importAGSData[importString_String] := Module[{
 		}
 	]
 ];
-importAGSData[___] := $Failed;
+ImportAGSData[___] := $Failed;
 
 $groupLabel = "\"GROUP\"";
 
@@ -92,7 +92,7 @@ ImportExport`RegisterImport["AGS",
 		], 
 		"Data" :> Function[
 			{
-				"Data" -> importAGSData[#]
+				"Data" -> ImportAGSData[#]
 			}
 		]
 	},

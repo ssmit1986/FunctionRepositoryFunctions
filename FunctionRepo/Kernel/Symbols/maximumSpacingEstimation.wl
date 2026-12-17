@@ -1,16 +1,16 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`maximumSpacingEstimation`", {"FunctionRepo`"}]
+BeginPackage["FunctionRepo`MaximumSpacingEstimation`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
-maximumSpacingEstimation::usage = "maximumSpacingEstimation[data, dist] fits dist to data using the maximum spacing estimation method.";
+MaximumSpacingEstimation::usage = "MaximumSpacingEstimation[data, dist] fits dist to data using the maximum spacing estimation method.";
 
 Begin["`Private`"] (* Begin Private Context *)
 
-Options[maximumSpacingEstimation] = Join[
+Options[MaximumSpacingEstimation] = Join[
 	Options[NMaximize],
 	{Assumptions :> $Assumptions}
 ];
-maximumSpacingEstimation[
+MaximumSpacingEstimation[
 	data_?(VectorQ[#, NumericQ]&),
 	dist_?Statistics`Library`UnivariateDistributionQ,
 	opts : OptionsPattern[]

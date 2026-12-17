@@ -1,14 +1,14 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`graphicsToGraph`", {"FunctionRepo`"}]
+BeginPackage["FunctionRepo`GraphicsToGraph`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
-GeneralUtilities`SetUsage[graphicsToGraph,
-	"graphicsToGraph[gr$] converts the points, lines and arrows in graphics gr$ to a graph by joining the endpoints of the lines and arrows to the closes points."
+GeneralUtilities`SetUsage[GraphicsToGraph,
+	"GraphicsToGraph[gr$] converts the points, lines and arrows in graphics gr$ to a graph by joining the endpoints of the lines and arrows to the closes points."
 ];
 
 Begin["`Private`"] (* Begin Private Context *) 
 
-graphicsToGraph[gr : _Graphics | _Graphics3D] := Module[{
+GraphicsToGraph[gr : _Graphics | _Graphics3D] := Module[{
 	pts = Join @@ Cases[gr,
 		Point[arg_] :> Replace[Setting[arg], lst : {__?NumericQ} :> {lst}],
 		DirectedInfinity[1]

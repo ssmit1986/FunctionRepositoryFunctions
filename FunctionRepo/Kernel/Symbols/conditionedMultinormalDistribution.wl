@@ -1,31 +1,31 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`conditionedMultinormalDistribution`", {"FunctionRepo`"}]
+BeginPackage["FunctionRepo`ConditionedMultinormalDistribution`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
-GeneralUtilities`SetUsage[conditionedMultinormalDistribution,
-	"conditionedMultinormalDistribution[dist$, {i$1 -> val$1, $$}, {j$1, j$2, $$}] gives the {j$1, j$2, $$} marginal of dist when the indices {i$1, $$} are conditioned to values {val$1, $$}"
+GeneralUtilities`SetUsage[ConditionedMultinormalDistribution,
+	"ConditionedMultinormalDistribution[dist$, {i$1 -> val$1, $$}, {j$1, j$2, $$}] gives the {j$1, j$2, $$} marginal of dist when the indices {i$1, $$} are conditioned to values {val$1, $$}"
 ];
 
 Begin["`Private`"] (* Begin Private Context *)
 
-conditionedMultinormalDistribution::noDim = "Distribution has no dimensions left after conditioning on indices `1`";
-conditionedMultinormalDistribution::dupIndex = "Duplicate indices found among the conditioning indices `1` and marginalization indices `2`";
-conditionedMultinormalDistribution[dist_, {}] := dist;
-conditionedMultinormalDistribution[dist_, {}, All] := dist;
+ConditionedMultinormalDistribution::noDim = "Distribution has no dimensions left after conditioning on indices `1`";
+ConditionedMultinormalDistribution::dupIndex = "Duplicate indices found among the conditioning indices `1` and marginalization indices `2`";
+ConditionedMultinormalDistribution[dist_, {}] := dist;
+ConditionedMultinormalDistribution[dist_, {}, All] := dist;
 
-conditionedMultinormalDistribution[dist_, {}, marginals_] := 
+ConditionedMultinormalDistribution[dist_, {}, marginals_] := 
 	MarginalDistribution[dist, marginals];
 
-conditionedMultinormalDistribution[dist_, rule_Rule, rest___] :=
-	conditionedMultinormalDistribution[dist, Flatten @ {Thread[rule]}, rest];
+ConditionedMultinormalDistribution[dist_, rule_Rule, rest___] :=
+	ConditionedMultinormalDistribution[dist, Flatten @ {Thread[rule]}, rest];
 
-conditionedMultinormalDistribution[Inactive[MultinormalDistribution][cov_?SquareMatrixQ], rest___] := 
-	conditionedMultinormalDistribution[
+ConditionedMultinormalDistribution[Inactive[MultinormalDistribution][cov_?SquareMatrixQ], rest___] := 
+	ConditionedMultinormalDistribution[
 		Inactive[MultinormalDistribution][ConstantArray[0, Length[cov]], cov],
 		rest
 	];
 
-conditionedMultinormalDistribution[
+ConditionedMultinormalDistribution[
 	Alternatives[
 		(head : MultinormalDistribution)[mu_, cov_]?DistributionParameterQ,
 		(head : Inactive[MultinormalDistribution])[mu_ , cov_] /; With[
@@ -36,10 +36,10 @@ conditionedMultinormalDistribution[
 	rules : {(_Integer -> _) ..},
 	marginals : (_Integer | {__Integer} | All) : All
 ] := With[{
-	eval = conditionedMultinormalDistribution[{mu, cov}, rules, marginals]
+	eval = ConditionedMultinormalDistribution[{mu, cov}, rules, marginals]
 },
 	Replace[
-		conditionedMultinormalDistribution[{mu, cov}, rules, marginals],
+		ConditionedMultinormalDistribution[{mu, cov}, rules, marginals],
 		{
 			{m_?VectorQ, c_?MatrixQ} :> head[m, c],
 			{m_, var_} :> NormalDistribution[m, Sqrt[var]]
@@ -47,13 +47,13 @@ conditionedMultinormalDistribution[
 	] /; ListQ[eval]
 ];
 
-conditionedMultinormalDistribution[
+ConditionedMultinormalDistribution[
 	{mu_?VectorQ, cov_?SquareMatrixQ},
 	rules : {(_Integer -> _) ..},
 	marginals : (_Integer | {__Integer} | All) : All
 ] /; Replace[
 	DuplicateFreeQ[Flatten @ {rules[[All, 1]], marginals}],
-	False :> (Message[conditionedMultinormalDistribution::dupIndex, rules[[All, 1]], marginals]; False)
+	False :> (Message[ConditionedMultinormalDistribution::dupIndex, rules[[All, 1]], marginals]; False)
 ]:= Module[{
 	dim = Length[mu],
 	indexKeep, indexDrop,
@@ -120,7 +120,7 @@ conditionedMultinormalDistribution[
 		And[
 			Replace[
 				Length[rules] < dim,
-				False :> (Message[conditionedMultinormalDistribution::noDim, rules[[All, 1]]]; False)
+				False :> (Message[ConditionedMultinormalDistribution::noDim, rules[[All, 1]]]; False)
 			],
 			Length[cov] === dim
 		]
