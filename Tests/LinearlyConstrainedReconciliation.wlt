@@ -411,6 +411,41 @@ TestCreate[
 	TestID -> "LinearlyConstrainedReconciliation-TotalOnly-WeightedLeastSquares"
 ]
 
+(* None means no constraints. {{}, {}} is the same, also for a matrix, where {} would otherwise be row sums *)
+TestCreate[
+	{
+		LinearlyConstrainedReconciliation[{1, 2, 3}, None],
+		LinearlyConstrainedReconciliation[paperMatrix, None],
+		LinearlyConstrainedReconciliation[paperMatrix, {{}, {}}],
+		LinearlyConstrainedReconciliation[paperMatrix, None, "Total" -> Automatic]
+	}
+	,
+	{{1., 2., 3.}, N[paperMatrix], N[paperMatrix], N[paperMatrix]}
+	,
+	SameTest -> (And @@ MapThread[closeQ[10^-10], {#1, #2}]&),
+	TestID -> "LinearlyConstrainedReconciliation-NoneConstraints-Unchanged"
+]
+
+TestCreate[
+	{
+		LinearlyConstrainedReconciliation[{1, 2, 3}, None, "Total" -> 12],
+		Total[LinearlyConstrainedReconciliation[paperMatrix, {{}, {}}, "Total" -> 50], 2]
+	}
+	,
+	{{1., 2., 3.} + 6. * {1, 4, 9} / 14, 50.}
+	,
+	SameTest -> (And[closeQ[10^-10][First[#1], First[#2]], Abs[Last[#1] - Last[#2]] < 10^-8]&),
+	TestID -> "LinearlyConstrainedReconciliation-NoneConstraintsTotal-MeetsTotal"
+]
+
+TestCreate[
+	LinearlyConstrainedReconciliation[paperMatrix, None, "ConstraintArrays"]
+	,
+	{{}, {}}
+	,
+	TestID -> "LinearlyConstrainedReconciliation-NoneConstraints-ConstraintArrays"
+]
+
 TestCreate[
 	With[{arrays = LinearlyConstrainedReconciliation[paperMatrix, {paperRows, None}, "ConstraintArrays", "Total" -> 1]},
 		{Dimensions[arrays[[1]]], Normal @ Last[arrays[[1]]], arrays[[2]]}

@@ -19,6 +19,8 @@ LinearlyConstrainedReconciliation[m$, {rows$, cols$}] adjusts the matrix m$ to h
 sums cols$.
 LinearlyConstrainedReconciliation[m$, 'BalancedAccounts'] adjusts the matrix m$ so that each row sum equals the sum of \
 the matching column.
+LinearlyConstrainedReconciliation[x$, None] imposes no constraints other than the option 'Total'. Without a numeric \
+total, x$ is returned unchanged. {{}, {}} is the same as None.
 LinearlyConstrainedReconciliation[x$, spec$, prop$] gives the property prop$ of the reconciled array.
 * Each element has an independent prior centred on its value in x$: a normal distribution, or a gamma distribution \
 that keeps the sign of the element. The result is the array of posterior means that minimises the cross entropy from \
@@ -64,8 +66,8 @@ specification, an optional property and options, but got `1` arguments.";
 LinearlyConstrainedReconciliation::optx = "Unknown option `1` in LinearlyConstrainedReconciliation.";
 LinearlyConstrainedReconciliation::array = "The first argument must be a non-empty array of real numbers, but got `1`.";
 LinearlyConstrainedReconciliation::constraints = "`1` is not a valid constraint specification for an array of \
-dimensions `2`. Use {a, b} with a constraint matrix a and a vector b, {rowSums, columnSums} for a matrix, or \
-\"BalancedAccounts\" for a matrix.";
+dimensions `2`. Use {a, b} with a constraint matrix a and a vector b, {rowSums, columnSums} for a matrix, \
+\"BalancedAccounts\" for a matrix, or None for no constraints.";
 LinearlyConstrainedReconciliation::targets = "The constraint values `1` must be a vector of real numbers.";
 LinearlyConstrainedReconciliation::matrix = "The constraint matrix must be an array of real numbers with the \
 dimensions `1` or `2`, but got `3`.";
@@ -231,6 +233,13 @@ probabilitiesQ[_] := False;
 (* ================ Constraints ================ *)
 
 (* An association with the flat constraint matrix, k by n and sparse, and the vector of its k values *)
+
+(*
+	No constraints, so only the option "Total" can add one. Without constraints the matrix is {}, since a SparseArray
+	with a dimension 0 evaluates to {}. This comes first, because {} also matches the pattern of row sums.
+*)
+constraintSystem[_, None | {{}, {}}] := <|"Matrix" -> {}, "Targets" -> {}|>;
+
 constraintSystem[dims : {n_, n_}, "BalancedAccounts"] := constraintSystem[dims, {"Floating", "Floating"}];
 constraintSystem[dims : {_, _}, "BalancedAccounts"] := failure["balanced", {dims}];
 
@@ -248,8 +257,6 @@ linearConstraints[dims_, a_, b_] := Module[{
 	If[!VectorQ[b, realQ], Return[failure["targets", {Short[b]}], Module]];
 	targets = Developer`ToPackedArray @ N @ Normal[b];
 	k = Length[targets];
-	(* An empty SparseArray evaluates to {}, which is how the rest of the code represents no constraints *)
-	If[k == 0 && MatchQ[a, {}], Return[<|"Matrix" -> {}, "Targets" -> targets|>, Module]];
 	matrix = Quiet @ SparseArray[a];
 	Which[
 		!MatchQ[matrix, _SparseArray?(ArrayQ[#, _, realQ]&)],
