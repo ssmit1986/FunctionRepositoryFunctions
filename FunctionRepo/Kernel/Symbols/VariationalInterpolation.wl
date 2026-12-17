@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`VariationalInterpolation`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`VariationalInterpolation`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[VariationalInterpolation, 
 	"VariationalInterpolation[args$$] bla"

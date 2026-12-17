@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`TwoSidedLogTransform`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`TwoSidedLogTransform`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[TwoSidedLogTransform, 
 	"TwoSidedLogTransform[n$] is a function that log-transforms large numbers (both negative and positive) in an invertible (1 times) differentiable manner.

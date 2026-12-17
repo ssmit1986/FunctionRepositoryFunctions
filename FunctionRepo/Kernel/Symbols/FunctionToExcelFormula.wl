@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`FunctionToExcelFormula`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`FunctionToExcelFormula`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[FunctionToExcelFormula,
 	"FunctionToExcelFormula[Function[$$], {cellRef$1, cellRef$2, $$}] converts the function into a formula you can paste into Excel to be used with the\

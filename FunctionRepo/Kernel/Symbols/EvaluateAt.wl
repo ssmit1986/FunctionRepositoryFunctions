@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`EvaluateAt`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`EvaluateAt`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[EvaluateAt,
 	"EvaluateAt[expr$, pos$] evaluates a sub-part of a held expression."

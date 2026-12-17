@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`MergeByKeyNested`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`MergeByKeyNested`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 FunctionRepo`MergeByKey; (* Make sure MergeByKey doesn't accidentally get created in the wrong place *)
 

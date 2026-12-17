@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`ConditionalProductDistribution`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`ConditionalProductDistribution`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[ConditionalProductDistribution, "ConditionalProductDistribution[Distributed[var$1, dist$1], Distributed[var$2, dist$2], $$] represents a vector distribution where each dist$i can dependend on var$j for all i$ < j$"];
 

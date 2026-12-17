@@ -1,4 +1,4 @@
-BeginPackage["FunctionRepo`InnerApply`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`InnerApply`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[InnerApply,
 	"InnerApply[{f$1, $$}, {x$1, $$}, {y$1, $$}, $$] gives {f$1[x$1, y$1, $$], $$}.

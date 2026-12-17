@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`MergeNested`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`MergeNested`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[MergeNested, "MergeNested[{assoc$1, assoc$2, $$}, f$] merges the assocations like Merge, but continues merging if the \
 merged values are associations again."];

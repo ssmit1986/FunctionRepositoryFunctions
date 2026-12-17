@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`TimedPaneSelector`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`TimedPaneSelector`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[TimedPaneSelector,
 	"TimedPaneSelector[content$, Dynamic[state$], rules$] creates a pane that changes states automatically as specified by rules$.

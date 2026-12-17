@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`AsynchronousDynamicModule`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`AsynchronousDynamicModule`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[AsynchronousDynamicModule,
 	"AsynchronousDynamicModule[DynamicModule[vars$, expr$, $$, Initialization :> init$, $$]] modifies a DynamicModule to accomodate slow initialization code."

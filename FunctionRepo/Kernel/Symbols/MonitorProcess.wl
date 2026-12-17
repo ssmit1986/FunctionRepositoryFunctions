@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`MonitorFile`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`MonitorProcess`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[MonitorProcess, 
 	"MonitorProcess[proc$] creates a dynamic that shows the output of a process proc$."

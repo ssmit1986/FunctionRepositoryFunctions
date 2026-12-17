@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`ToExpressionMatched`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`ToExpressionMatched`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[ToExpressionMatched, 
 	"ToExpressionMatched[input$, patt$] interprets input as an expression and then, before further evaluating it, checks that it matches patt$ before evaluating and returning it.

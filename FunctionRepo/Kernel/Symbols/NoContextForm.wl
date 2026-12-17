@@ -1,4 +1,4 @@
-BeginPackage["FunctionRepo`NoContextForm`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`NoContextForm`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[NoContextForm,
 	"NoContextForm[expr$] prints expression without any context information shown directly."

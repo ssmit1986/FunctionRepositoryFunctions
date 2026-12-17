@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`GroupMerge`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`GroupMerge`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[GroupMerge, "GroupMerge[{assoc$1, assoc$2, $$}, {key$1, key$2, $$}, {keyOut$1 -> f$1, keyOut$2 -> f$2, $$}] returns a list of associations obtained by grouping the input data by key$1, key$2, $$ and then merging that grouped data using f$1, f$2, $$."
 ];

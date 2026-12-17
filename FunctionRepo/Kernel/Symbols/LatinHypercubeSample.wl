@@ -1,4 +1,4 @@
-BeginPackage["FunctionRepo`LatinHypercubeSample`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`LatinHypercubeSample`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[FunctionRepo`LatinHypercubeSample,
 	"LatinHypercubeSample[dim$, n$] samples n$ points from the hypercube of dimension dim$ using Latin Hypercube Sampling.

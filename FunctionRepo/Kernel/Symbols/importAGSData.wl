@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`importAGSData`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`importAGSData`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[importAGSData, "importAGSData[file$] imports data in AGS format and converts it to a Wolfram Association."];
 

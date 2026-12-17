@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`MonitorFile`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`MonitorFile`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[MonitorFile, 
 	"MonitorFile[Dynamic[contents$], fileName$] creates a dynamic that shows the contents of file fileName$ and updates contents$."

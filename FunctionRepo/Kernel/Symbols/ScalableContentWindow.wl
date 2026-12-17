@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`ScalableContentWindow`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`ScalableContentWindow`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[ScalableContentWindow,
 	"ScalableContentWindow[expr$] displays expr$ in a new window without scrollbars. The content will be made as large as the window allows.

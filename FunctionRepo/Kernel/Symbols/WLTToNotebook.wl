@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`WLTToNotebook`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`WLTToNotebook`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[WLTToNotebook,
 	"WLTToNotebook[testfile$] converts a a .wlt file to a testing notebook."

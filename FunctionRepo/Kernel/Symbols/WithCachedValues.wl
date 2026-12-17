@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`WithCachedValues`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`WithCachedValues`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[WithCachedValues, 
 	"WithCachedValues[{f$1, f$2, $$}, expr$] evaluates expr$ while automatically memoizing function values of functions f$i without permanently storing the values."

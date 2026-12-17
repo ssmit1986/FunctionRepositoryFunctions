@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`SmoothCurve`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`SmoothCurve`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[SmoothCurve, 
 	"SmoothCurve[{pt$1, pt2$2, $$}] creates a smooth curve that goes through all points pt$i."

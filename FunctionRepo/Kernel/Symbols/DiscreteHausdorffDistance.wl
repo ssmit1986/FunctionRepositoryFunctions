@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`DiscreteHausdorffDistance`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`DiscreteHausdorffDistance`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[DiscreteHausdorffDistance,
 	"DiscreteHausdorffDistance[set$1, set$2] returns the Hausdorff distance between two sets."

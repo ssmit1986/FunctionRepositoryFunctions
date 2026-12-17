@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`ImageLocatorPaneWithZoom`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`ImageLocatorPaneWithZoom`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 
 ImageLocatorPaneWithZoom

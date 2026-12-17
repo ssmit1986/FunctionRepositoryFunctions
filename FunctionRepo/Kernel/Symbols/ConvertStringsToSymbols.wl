@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`ConvertStringsToSymbols`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`ConvertStringsToSymbols`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[ConvertStringsToSymbols, 
 	"ConvertStringsToSymbols[expr$, str$] converts all instances of str$ to a symbol before evaluating expr$.

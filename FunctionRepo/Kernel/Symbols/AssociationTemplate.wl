@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`AssociationTemplate`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`AssociationTemplate`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[AssociationTemplate, "AssociationTemplate[assoc$] creates an association in which \
 TemplateObjects can be specified with TemplateSlots that query the Association itself."];

@@ -1,14 +1,14 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`mergeByKey`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`FindSimilarityTransformation`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
-GeneralUtilities`SetUsage[findSimilarityTransformation, "findSimilarityTransformation[A$, B$] finds a matrix P$ such that B == Inverse[P$].A$.P$"];
+GeneralUtilities`SetUsage[FindSimilarityTransformation, "FindSimilarityTransformation[A$, B$] finds a matrix P$ such that B == Inverse[P$].A$.P$"];
 
 Begin["`Private`"] (* Begin Private Context *) 
 
 numMatQ = Function[MatrixQ[#, NumericQ]];
 
-findSimilarityTransformation[Amat_List?numMatQ, Bmat_List?numMatQ] /; Dimensions[Amat] === Dimensions[Bmat] := With[{
+FindSimilarityTransformation[Amat_List?numMatQ, Bmat_List?numMatQ] /; Dimensions[Amat] === Dimensions[Bmat] := With[{
 	eigA = Eigensystem[Amat],
 	eigB = Eigensystem[Bmat]
 },

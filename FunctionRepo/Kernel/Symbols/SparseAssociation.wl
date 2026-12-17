@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`SparseAssociation`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`SparseAssociation`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[SparseAssociation, "SparseAssociation[array$, {{key$(1,1), key$(1,2), $$}, {key$(2,1), key$(2,2), $$}, $$}, default$] creates a datastructure that can be used like a SparseArray, but with string indices."];
 

@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`SymbolicSort`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`SymbolicSort`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[SymbolicSort, 
 	"SymbolicSort[{expr$1, expr$2, $$}, vars$] sorts expr$i that depend on vars$i.

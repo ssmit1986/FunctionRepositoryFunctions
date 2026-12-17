@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`graphicsToGraph`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`graphicsToGraph`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[graphicsToGraph,
 	"graphicsToGraph[gr$] converts the points, lines and arrows in graphics gr$ to a graph by joining the endpoints of the lines and arrows to the closes points."

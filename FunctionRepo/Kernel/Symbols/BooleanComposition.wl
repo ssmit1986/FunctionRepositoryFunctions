@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`BooleanComposition`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`BooleanComposition`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[BooleanComposition,
 	"BooleanComposition[fun$1 && ! fun$2 || $$] converts a boolean combination of functions into a function that can be directly applied to arguments."

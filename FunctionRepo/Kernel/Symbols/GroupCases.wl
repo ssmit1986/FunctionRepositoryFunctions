@@ -1,6 +1,6 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`GroupCases`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`GroupCases`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
 GeneralUtilities`SetUsage[GroupCases, "GroupCases[{el$1, el$2, $$}, patt$] groups elements el$i by whether or not the match patt$ and creates an association <|patt$ -> $$, _ -> $$|>
 GroupCases[list$, patt$ :> rhs$] applies a transformation to matched elements.

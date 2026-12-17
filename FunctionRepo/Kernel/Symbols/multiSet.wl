@@ -1,17 +1,17 @@
 (* Wolfram Language Package *)
 
-BeginPackage["FunctionRepo`multiSet`", {"FunctionRepo`", "GeneralUtilities`"}]
+BeginPackage["FunctionRepo`MultiSet`", {"FunctionRepo`"}]
 (* Exported symbols added here with SymbolName::usage *)
-SetUsage[multiSet, "multiSet[list$] converts a list to a multiset. It can be used with multiset operations like Union and Intersection."];
+GeneralUtilities`SetUsage[MultiSet, "MultiSet[list$] converts a list to a multiset. It can be used with multiset operations like Union and Intersection."];
 
 
 Begin["`Private`"] (* Begin Private Context *)
 
-multiSet[assoc_?AssociationQ /; AnyTrue[assoc, NonPositive]] := multiSet[Select[assoc, !TrueQ[NonPositive[#]]&]];
-multiSet[assoc_?AssociationQ /; !OrderedQ[Keys[assoc]]] := multiSet[KeySort @ assoc];
+MultiSet[assoc_?AssociationQ /; AnyTrue[assoc, NonPositive]] := MultiSet[Select[assoc, !TrueQ[NonPositive[#]]&]];
+MultiSet[assoc_?AssociationQ /; !OrderedQ[Keys[assoc]]] := MultiSet[KeySort @ assoc];
 
-multiSet[list_List] := multiSet[KeySort @ Counts[list]];
-multiSet /: Normal[multiSet[assoc_?AssociationQ]] := Join @@ KeyValueMap[ConstantArray, assoc];
+MultiSet[list_List] := MultiSet[KeySort @ Counts[list]];
+MultiSet /: Normal[MultiSet[assoc_?AssociationQ]] := Join @@ KeyValueMap[ConstantArray, assoc];
 
 combiners = <|
 	Union -> Max,
@@ -22,7 +22,7 @@ combiners = <|
 
 KeyValueMap[
 	Function[{fun, comb},
-		multiSet /: fun[sets : multiSet[_?AssociationQ]..] := multiSet[
+		MultiSet /: fun[sets : MultiSet[_?AssociationQ]..] := MultiSet[
 			Merge[
 				KeyUnion[{sets}[[All, 1]], 0&],
 				comb
@@ -34,7 +34,7 @@ KeyValueMap[
 
 Map[
 	Function[fun,
-		multiSet /: fun[multiSet[assoc_?AssociationQ]] := fun[assoc]
+		MultiSet /: fun[MultiSet[assoc_?AssociationQ]] := fun[assoc]
 	],
 	{Keys, Values, Length, Total}
 ];
