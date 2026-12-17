@@ -138,7 +138,7 @@ With[{
 	LinearlyConstrainedReconciliation[x_, spec_, prop : propertySpec, opts : OptionsPattern[]] := reconcile[
 		x, spec, prop, {opts}
 	];
-	LinearlyConstrainedReconciliation[x_, spec_, opts : OptionsPattern[]] /; FreeQ[{opts}, "Quantiles" -> _] :=
+	LinearlyConstrainedReconciliation[x_, spec_, opts : OptionsPattern[]] /; FreeQ[Flatten @ {opts}, "Quantiles" -> _, {1}] :=
 		reconcile[x, spec, "Values", {opts}]
 ];
 
