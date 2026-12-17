@@ -73,6 +73,10 @@ referenceReconciliation[
 
 (* The mean of the prior tilted by theta: the derivative of the prior's CGF at theta. A fixed element does not move *)
 tiltedMean[mu_, sigma_, _, _] /; sigma == 0 := mu;
+tiltedMean[mu_, sigma_, False, theta_] := mu + sigma^2 theta;
+tiltedMean[mu_, sigma_, True, theta_] := mu/(1 - (sigma^2 theta)/mu);
+
+(* General definition that shows how the expression is derived *)
 tiltedMean[mu_, sigma_, keepSign_, theta_] := Module[{t},
 	D[CumulantGeneratingFunction[referencePrior[mu, sigma, keepSign], t], t] /. t -> theta
 ];
