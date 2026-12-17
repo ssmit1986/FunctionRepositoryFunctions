@@ -218,19 +218,19 @@ AssociationTemplate /: Prepend[sAssoc_AssociationTemplate, new_] :=
 	AssociationTemplate[Prepend[Normal @ sAssoc, new]];
 
 AssociationTemplate /: MakeBoxes[
-	expr : AssociationTemplate[data_?AssociationQ, expr_?AssociationQ, refs_, keys_, _], 
+	expr : AssociationTemplate[data_?AssociationQ, exprs_?AssociationQ, refs_, keys_, _], 
 	form_
 ] := BoxForm`ArrangeSummaryBox["AssociationTemplate",
 	expr,
 	"\[LeftAssociation]\[Ellipsis]\[RightAssociation]",
 	{
 		BoxForm`SummaryItem[{"Number of data keys: ", Length[Keys[data]]}],
-		BoxForm`SummaryItem[{"Number of templated keys: ", Length[Keys[expr]]}],
+		BoxForm`SummaryItem[{"Number of templated keys: ", Length[Keys[exprs]]}],
 		BoxForm`SummaryItem[{"Total keys: ", Length[keys]}]
 	},
 	{
 		BoxForm`SummaryItem[{"Data keys: ", Short[Keys[data], 3]}],
-		BoxForm`SummaryItem[{"Templated keys: ", Short[Keys[expr], 3]}]
+		BoxForm`SummaryItem[{"Templated keys: ", Short[Keys[exprs], 3]}]
 	},
 	form
 ];
