@@ -29,6 +29,62 @@ rowSpaceResidual[matrix_, tilt_] := With[{a = Transpose @ Normal[matrix]},
 	Norm[tilt - a . LeastSquares[a, tilt]] / Max[Norm[tilt], 1]
 ];
 
+(*
+	A slow but readable reference implementation, for independent validation and to show the basic mathematics.
+
+	Each element x[i] has an independent prior with mean mu[i] and standard deviation sigma[i]. Minimising the cross
+	entropy from the priors subject to a . mean == b gives posteriors that are exponential tilts of the priors:
+		posterior[i](x) ~ prior[i](x) Exp[theta[i] x],  with theta = Transpose[a] . lambda
+	for a vector lambda of Lagrange multipliers, one per constraint. The mean of an exponentially tilted distribution is
+	the derivative of the cumulant generating function (CGF) of the prior at the tilt: mean[i] = K[i]'(theta[i]). So it
+	remains to solve the equations a . mean(lambda) == b for the multipliers.
+
+	The priors are a NormalDistribution, or with keepSign a GammaDistribution with the same mean and standard
+	deviation, mirrored for a negative mean. An element with sigma 0 is fixed. A sign-keeping element with mean 0 and
+	a positive sigma has no defined prior, and is not supported.
+*)
+referenceReconciliation[
+	priorMeans_?VectorQ,
+	{a_?MatrixQ, b_?VectorQ},
+	sigma : (Automatic | _?NumericQ | _?VectorQ) : Automatic,
+	keepSign : (_?BooleanQ | {___?BooleanQ}) : False
+] := Module[{
+	n = Length[priorMeans],
+	sigmas, keepSigns, lambda, multipliers, tilts, means, solution
+},
+	sigmas = Replace[sigma, {Automatic -> Abs[priorMeans], s_?NumericQ :> ConstantArray[s, n]}];
+	keepSigns = If[BooleanQ[keepSign], ConstantArray[keepSign, n], keepSign];
+	multipliers = Array[lambda, Length[b]];
+	tilts = Transpose[a] . multipliers;
+	means = MapThread[tiltedMean, {priorMeans, sigmas, keepSigns, tilts}];
+	solution = FindRoot[
+		Evaluate @ Thread[a . means == b],
+		Evaluate @ Thread[{multipliers, 0}],
+		MaxIterations -> 1000,
+		(* 
+			Use this to prevent going out-of-bounds if you use gamma priors. The lower the DampingFactor, the more
+			stable the root search, but it will also reduce the convergence speed
+		 *)
+		DampingFactor -> 0.5
+		
+	];
+	means /. solution
+];
+
+(* The mean of the prior tilted by theta: the derivative of the prior's CGF at theta. A fixed element does not move *)
+tiltedMean[mu_, sigma_, _, _] /; sigma == 0 := mu;
+tiltedMean[mu_, sigma_, keepSign_, theta_] := Module[{t},
+	D[CumulantGeneratingFunction[referencePrior[mu, sigma, keepSign], t], t] /. t -> theta
+];
+
+referencePrior[mu_, sigma_, False] := NormalDistribution[mu, sigma];
+(* The gamma distribution with mean mu and standard deviation sigma has shape mu^2 / sigma^2 and scale sigma^2 / mu *)
+referencePrior[mu_?Positive, sigma_, True] := GammaDistribution[mu^2 / sigma^2, sigma^2 / mu];
+referencePrior[mu_?Negative, sigma_, True] := TransformedDistribution[
+	-\[FormalX],
+	\[FormalX] \[Distributed] referencePrior[-mu, sigma, True]
+];
+
 paperConstraints = LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns}, "ConstraintArrays"];
 paperFlatMatrix = ArrayReshape[paperConstraints[[1]], {7, 12}];
 
@@ -233,6 +289,96 @@ TestCreate[
 	,
 	SameTest -> MatchQ,
 	TestID -> "LinearlyConstrainedReconciliation-MixedPriors-MeetsSumsAndOptimal"
+]
+
+EndTestSection[]
+
+(* ========================================================================= *)
+(* Reference implementation                                                  *)
+(* ========================================================================= *)
+
+BeginTestSection["LinearlyConstrainedReconciliation-Reference"]
+
+(* A small example with the default sd = |x0|, so the zero cell is fixed *)
+TestCreate[
+	With[{
+		matrix = {{1, -1, 2}, {3, 0, -1}},
+		sums = {{5, 0}, {3, -2, 4}}
+	},
+		{
+			Flatten @ LinearlyConstrainedReconciliation[matrix, sums],
+			referenceReconciliation[
+				Flatten[matrix],
+				MapAt[ArrayReshape[#, {5, 6}]&, LinearlyConstrainedReconciliation[matrix, sums, "ConstraintArrays"], 1]
+			]
+		}
+	]
+	,
+	_?(closeQ[10^-8] @@ #&)
+	,
+	SameTest -> MatchQ,
+	TestID -> "LinearlyConstrainedReconciliation-ReferenceNormal-SameMeans"
+]
+
+(* The same example with gamma priors, which includes negative elements that keep their sign *)
+TestCreate[
+	With[{
+		matrix = {{1, -1, 2}, {3, 0, -1}},
+		sums = {{5, 0}, {3, -2, 4}}
+	},
+		{
+			Flatten @ LinearlyConstrainedReconciliation[matrix, sums, "KeepSign" -> True],
+			referenceReconciliation[
+				Flatten[matrix],
+				MapAt[ArrayReshape[#, {5, 6}]&, LinearlyConstrainedReconciliation[matrix, sums, "ConstraintArrays"], 1],
+				Automatic,
+				True
+			]
+		}
+	]
+	,
+	_?(closeQ[10^-8] @@ #&)
+	,
+	SameTest -> MatchQ,
+	TestID -> "LinearlyConstrainedReconciliation-ReferenceGammaNegative-SameMeans"
+]
+
+TestCreate[
+	{
+		Flatten @ LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns},
+			"KeepSign" -> True, "StandardDeviation" -> Scaled[1 / 2]
+		],
+		referenceReconciliation[
+			Flatten[paperMatrix],
+			{paperFlatMatrix, paperConstraints[[2]]},
+			Abs[Flatten[paperMatrix]] / 2,
+			True
+		]
+	}
+	,
+	_?(closeQ[10^-8] @@ #&)
+	,
+	SameTest -> MatchQ,
+	TestID -> "LinearlyConstrainedReconciliation-ReferenceGamma-SameMeans"
+]
+
+TestCreate[
+	With[{keep = {{True, False, True, False}, {False, True, False, True}, {True, False, True, False}}},
+		{
+			Flatten @ LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns}, "KeepSign" -> keep],
+			referenceReconciliation[
+				Flatten[paperMatrix],
+				{paperFlatMatrix, paperConstraints[[2]]},
+				Automatic,
+				Flatten[keep]
+			]
+		}
+	]
+	,
+	_?(closeQ[10^-8] @@ #&)
+	,
+	SameTest -> MatchQ,
+	TestID -> "LinearlyConstrainedReconciliation-ReferenceMixed-SameMeans"
 ]
 
 EndTestSection[]
