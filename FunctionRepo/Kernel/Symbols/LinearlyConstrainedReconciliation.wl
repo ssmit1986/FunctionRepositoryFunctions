@@ -194,7 +194,7 @@ checkOptions[opts_List] := Module[{
 	unknown = FilterRules[opts, Except[Options[LinearlyConstrainedReconciliation]]],
 	values
 },
-	If[unknown =!= {}, Return @ failure["optx", {First[unknown]}]];
+	If[unknown =!= {}, Return[failure["optx", {First[unknown]}], Module]];
 	values = AssociationMap[
 		OptionValue[LinearlyConstrainedReconciliation, opts, #]&,
 		Keys @ Options[LinearlyConstrainedReconciliation]
@@ -245,11 +245,11 @@ linearConstraints[dims_, a_, b_] := Module[{
 	n = Times @@ dims,
 	targets, k, matrix
 },
-	If[!VectorQ[b, realQ], Return @ failure["targets", {Short[b]}]];
+	If[!VectorQ[b, realQ], Return[failure["targets", {Short[b]}], Module]];
 	targets = Developer`ToPackedArray @ N @ Normal[b];
 	k = Length[targets];
 	(* An empty SparseArray evaluates to {}, which is how the rest of the code represents no constraints *)
-	If[k == 0 && MatchQ[a, {}], Return @ <|"Matrix" -> {}, "Targets" -> targets|>];
+	If[k == 0 && MatchQ[a, {}], Return[<|"Matrix" -> {}, "Targets" -> targets|>, Module]];
 	matrix = Quiet @ SparseArray[a];
 	Which[
 		!MatchQ[matrix, _SparseArray?(ArrayQ[#, _, realQ]&)],
@@ -494,12 +494,12 @@ independentConstraints[problem_] := Module[{
 		IdentityMatrix[k],
 		gramNullVectors[gramMatrix[matrix, scaledVariance[problem]]]
 	];
-	If[nullVectors === {}, Return[problem]];
+	If[nullVectors === {}, Return[problem, Module]];
 	rank = k - Length[nullVectors];
 	(* The size of b and of A . m, the image of the prior, against which a violation counts *)
 	scale = Norm[targets] + If[problem["Free"] === {}, 0, Norm[matrix . problem["Mean"] / problem["Scale"]]];
 	If[Max[Abs[nullVectors . targets]] > $consistencyTolerance * Max[scale, $MinMachineNumber],
-		Return @ failure["inconsistent", {rank, rank + 1}]
+		Return[failure["inconsistent", {rank, rank + 1}], Module]
 	];
 	keep = Complement[Range[k], Take[pivotOrder[nullVectors], k - rank]];
 	Join[problem, <|"Matrix" -> matrix[[keep]], "Targets" -> targets[[keep]]|>]
@@ -520,7 +520,7 @@ gramNullVectors[gram_] /; Length[gram] > $denseEigenLimit := Module[{
 	While[True,
 		system = Quiet @ Check[Eigensystem[gram, -count, Method -> {"Arnoldi", "Shift" -> -10^-8 * bound}], $Failed];
 		If[!MatchQ[system, {_?(VectorQ[#, realQ]&), _?(MatrixQ[#, realQ]&)}],
-			Return @ denseNullVectors[gram]
+			Return[denseNullVectors[gram], Module]
 		];
 		null = Pick[system[[2]], Thread[Abs[system[[1]]] <= $rankTolerance * bound]];
 		If[Length[null] < count || count >= k - 2, Break[]];
