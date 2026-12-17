@@ -1,5 +1,7 @@
-Unprotect["FunctionRepo`*", "FunctionRepo`*`*"];
-ClearAll["FunctionRepo`*", "FunctionRepo`*`*"];
+Scan[
+	Function[Unprotect[#]; ClearAll[#]],
+	Names["FunctionRepo`" ~~ __]
+]
 
 BeginPackage["FunctionRepo`"]
 
