@@ -19,7 +19,7 @@ LinearlyConstrainedReconciliation[m$, {rows$, cols$}] adjusts the matrix m$ to h
 sums cols$.
 LinearlyConstrainedReconciliation[m$, 'BalancedAccounts'] adjusts the matrix m$ so that each row sum equals the sum of \
 the matching column.
-LinearlyConstrainedReconciliation[x$, None] imposes no constraints other than the option 'Total'. Without a numeric \
+LinearlyConstrainedReconciliation[x$, None] imposes no constraints other than the option 'TotalConstraint'. Without a numeric \
 total, x$ is returned unchanged. {{}, {}} is the same as None.
 LinearlyConstrainedReconciliation[x$, spec$, prop$] gives the property prop$ of the reconciled array.
 * Each element has an independent prior centred on its value in x$: a normal distribution, or a gamma distribution \
@@ -46,7 +46,7 @@ with the standard deviation for normal priors
 	* 'StandardDeviation' -> Scaled[1]: the prior standard deviation, as a real, Scaled[r$] (r$ times the absolute value) \
 or an array of these. Elements with standard deviation 0 are fixed.
 	* 'KeepSign' -> False: True or False, or an array of these, to use a gamma prior that keeps the sign of an element
-	* 'Total' -> None: the required sum of all elements, as a real, Automatic (the sum of x$) or None (no constraint)
+	* 'TotalConstraint' -> None: the required sum of all elements, as a real, Automatic (the sum of x$) or None (no constraint)
 	* 'FeasibilityChecks' -> True: whether to check that the constraints are consistent and feasible before solving
 	* MaxIterations -> 100: the maximum number of Newton iterations for gamma priors
 "];
@@ -56,7 +56,7 @@ Begin["`Private`"] (* Begin Private Context *)
 Options[LinearlyConstrainedReconciliation] = {
 	"StandardDeviation" -> Scaled[1],
 	"KeepSign"          -> False,
-	"Total"             -> None,
+	"TotalConstraint"   -> None,
 	"FeasibilityChecks" -> True,
 	MaxIterations       -> 100
 };
@@ -81,7 +81,7 @@ LinearlyConstrainedReconciliation::sd = "The option \"StandardDeviation\" must b
 a non-negative real r, or an array of these with the dimensions `1`, but got `2`.";
 LinearlyConstrainedReconciliation::keepsign = "The option \"KeepSign\" must be True, False or an array of these with \
 the dimensions `1`, but got `2`.";
-LinearlyConstrainedReconciliation::total = "The option \"Total\" must be None, Automatic or a real number, but got `1`.";
+LinearlyConstrainedReconciliation::total = "The option \"TotalConstraint\" must be None, Automatic or a real number, but got `1`.";
 LinearlyConstrainedReconciliation::checks = "The option \"FeasibilityChecks\" must be True or False, but got `1`.";
 LinearlyConstrainedReconciliation::maxit = "The option MaxIterations must be a positive integer, but got `1`.";
 LinearlyConstrainedReconciliation::prop = "`1` is not a known property. The known properties are `2`, and \
@@ -175,7 +175,7 @@ reconcile[x_, spec_, prop_, opts_List] := Module[{
 		options = Confirm @ checkOptions[opts];
 		dims = Confirm @ checkArray[x0];
 		Confirm @ checkProperty[property];
-		constraints = totalConstraint[Confirm @ constraintSystem[dims, constraintSpec], options["Total"], x0];
+		constraints = totalConstraint[Confirm @ constraintSystem[dims, constraintSpec], options["TotalConstraint"], x0];
 		If[ SubsetQ[$structuralProperties, Flatten[{property}]],
 			problem = Confirm @ structuralProblem[x0, dims, constraints, options];
 			solution = None
@@ -202,8 +202,8 @@ checkOptions[opts_List] := Module[{
 		Keys @ Options[LinearlyConstrainedReconciliation]
 	];
 	Which[
-		!MatchQ[values["Total"], None | Automatic | _?realQ],
-			failure["total", {values["Total"]}]
+		!MatchQ[values["TotalConstraint"], None | Automatic | _?realQ],
+			failure["total", {values["TotalConstraint"]}]
 		,
 		!BooleanQ[values["FeasibilityChecks"]],
 			failure["checks", {values["FeasibilityChecks"]}]
@@ -235,7 +235,7 @@ probabilitiesQ[_] := False;
 (* An association with the flat constraint matrix, k by n and sparse, and the vector of its k values *)
 
 (*
-	No constraints, so only the option "Total" can add one. Without constraints the matrix is {}, since a SparseArray
+	No constraints, so only the option "TotalConstraint" can add one. Without constraints the matrix is {}, since a SparseArray
 	with a dimension 0 evaluates to {}. This comes first, because {} also matches the pattern of row sums.
 *)
 constraintSystem[_, None | {{}, {}}] := <|"Matrix" -> {}, "Targets" -> {}|>;

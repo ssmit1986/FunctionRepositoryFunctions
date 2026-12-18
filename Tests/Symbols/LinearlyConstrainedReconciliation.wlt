@@ -529,7 +529,7 @@ TestCreate[
 
 (* "BalancedAccounts" alone lets the grand total of 45 move *)
 TestCreate[
-	With[{result = LinearlyConstrainedReconciliation[{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}, "BalancedAccounts", "Total" -> Automatic]},
+	With[{result = LinearlyConstrainedReconciliation[{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}, "BalancedAccounts", "TotalConstraint" -> Automatic]},
 		{Total[result, 2], Total[result, {2}] - Total[result]}
 	]
 	,
@@ -541,7 +541,7 @@ TestCreate[
 
 TestCreate[
 	Total[
-		LinearlyConstrainedReconciliation[{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}, "BalancedAccounts", "Total" -> 50, "KeepSign" -> True],
+		LinearlyConstrainedReconciliation[{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}, "BalancedAccounts", "TotalConstraint" -> 50, "KeepSign" -> True],
 		2
 	]
 	,
@@ -553,7 +553,7 @@ TestCreate[
 
 (* With normal priors and sd = |x0|, the adjustments to a total are proportional to x0^2 *)
 TestCreate[
-	LinearlyConstrainedReconciliation[{1, 2, 3}, {{}, {}}, "Total" -> 12]
+	LinearlyConstrainedReconciliation[{1, 2, 3}, {{}, {}}, "TotalConstraint" -> 12]
 	,
 	{1., 2., 3.} + 6. * {1, 4, 9} / 14
 	,
@@ -567,7 +567,7 @@ TestCreate[
 		LinearlyConstrainedReconciliation[{1, 2, 3}, None],
 		LinearlyConstrainedReconciliation[paperMatrix, None],
 		LinearlyConstrainedReconciliation[paperMatrix, {{}, {}}],
-		LinearlyConstrainedReconciliation[paperMatrix, None, "Total" -> Automatic]
+		LinearlyConstrainedReconciliation[paperMatrix, None, "TotalConstraint" -> Automatic]
 	}
 	,
 	{{1., 2., 3.}, N[paperMatrix], N[paperMatrix], N[paperMatrix]}
@@ -578,8 +578,8 @@ TestCreate[
 
 TestCreate[
 	{
-		LinearlyConstrainedReconciliation[{1, 2, 3}, None, "Total" -> 12],
-		Total[LinearlyConstrainedReconciliation[paperMatrix, {{}, {}}, "Total" -> 50], 2]
+		LinearlyConstrainedReconciliation[{1, 2, 3}, None, "TotalConstraint" -> 12],
+		Total[LinearlyConstrainedReconciliation[paperMatrix, {{}, {}}, "TotalConstraint" -> 50], 2]
 	}
 	,
 	{{1., 2., 3.} + 6. * {1, 4, 9} / 14, 50.}
@@ -597,7 +597,7 @@ TestCreate[
 ]
 
 TestCreate[
-	With[{arrays = LinearlyConstrainedReconciliation[paperMatrix, {paperRows, None}, "ConstraintArrays", "Total" -> 1]},
+	With[{arrays = LinearlyConstrainedReconciliation[paperMatrix, {paperRows, None}, "ConstraintArrays", "TotalConstraint" -> 1]},
 		{Dimensions[arrays[[1]]], Normal @ Last[arrays[[1]]], arrays[[2]]}
 	]
 	,
@@ -608,7 +608,7 @@ TestCreate[
 
 (* The row sums already imply a total of 40, so a total of 40 is redundant *)
 TestCreate[
-	LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns}, "Total" -> 40]
+	LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns}, "TotalConstraint" -> 40]
 	,
 	LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns}]
 	,
@@ -979,7 +979,7 @@ TestCreate[
 ]
 
 TestCreate[
-	LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns}, "Total" -> 41]
+	LinearlyConstrainedReconciliation[paperMatrix, {paperRows, paperColumns}, "TotalConstraint" -> 41]
 	,
 	Failure["inconsistent", _]
 	,
@@ -990,7 +990,7 @@ TestCreate[
 ]
 
 TestCreate[
-	LinearlyConstrainedReconciliation[paperMatrix, "BalancedAccounts", "Total" -> "Original"]
+	LinearlyConstrainedReconciliation[paperMatrix, "BalancedAccounts", "TotalConstraint" -> "Original"]
 	,
 	Failure["total", KeyValuePattern["MessageParameters" -> {"Original"}]]
 	,
